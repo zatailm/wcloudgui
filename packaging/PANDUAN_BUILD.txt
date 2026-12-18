@@ -85,7 +85,8 @@ installer.
 
 YANG MASIH PERLU ANDA PUTUSKAN
 ------------------------------
-- Lisensi: berkas lisensi belum dipasang pada halaman installer karena keputusan lisensi (CC BY-NC
-  dalam About vs GPLv3 pada YAKE, status InSet) belum final.
+- Lisensi: Textplora berlisensi GPLv3 (berkas LICENSE). Installer Windows menampilkan lisensi itu pada
+  halaman awal; .dmg memuat LICENSE.txt di samping aplikasi. Teks lisensi, README, dan CITATION.cff
+  perlu tetap seragam bila lisensinya kelak berubah.
 - PANDUAN_INSTALASI.txt masih untuk pemasangan lewat pip; perlu versi untuk pengguna installer.
 - Tanda tangan kode (Windows) dan Apple Developer + notarization (Mac): opsional, berbayar.

@@ -39,7 +39,7 @@ for package in ("sklearn", "pandas", "openpyxl", "xlrd", "pypdf"):
     except Exception as error:
         print(f"[spec] {package}: submodules not collected ({error})")
 
-for name in ("icon.ico", "logo.png"):  # the window icon and the logo of the About window
+for name in ("icon.ico", "logo.png", "LICENSE", "LISENSI_DAN_KUTIPAN.txt", "PRIVASI.txt"):  # icon, About logo, licence and notices (read from the program folder)
     if (ROOT / name).exists():
         datas.append((str(ROOT / name), "."))
 

@@ -22,6 +22,7 @@ OutputBaseFilename=Textplora-{#MyAppVersion}-Setup-Windows
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
+LicenseFile=..\LICENSE
 DisableProgramGroupPage=yes
 UninstallDisplayIcon={app}\Textplora.exe
 #if FileExists("..\icon.ico")
@@ -32,6 +33,7 @@ SetupIconFile=..\icon.ico
 Source: "..\dist\Textplora\*"; DestDir: "{app}"; Flags: recursesubdirs createallsubdirs ignoreversion
 Source: "..\PRIVASI.txt"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\LISENSI_DAN_KUTIPAN.txt"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
 Name: "{autoprograms}\Textplora"; Filename: "{app}\Textplora.exe"

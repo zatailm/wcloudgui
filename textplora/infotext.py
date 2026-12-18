@@ -34,8 +34,8 @@ LISENSI_DAN_KUTIPAN.txt and PRIVASI.txt in the program folder.</p>
 <div style="text-align:center">
 <p><b>GitHub Repository:</b><br>
 <a href="https://github.com/zatailm/wcloudgui">https://github.com/zatailm/wcloudgui</a></p>
-<p><b>License:</b> free for personal &amp; educational use (CC BY-NC 4.0).<br>
-<a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a></p>
+<p><b>License:</b> free software under the GNU General Public License v3 (GPLv3), without warranty.<br>
+<a href="https://www.gnu.org/licenses/gpl-3.0.html">GNU GPLv3</a> &middot; full text in the file LICENSE</p>
 </div>
 </body>
 </html>

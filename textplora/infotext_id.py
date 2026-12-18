@@ -34,8 +34,8 @@ di folder program.</p>
 <div style="text-align:center">
 <p><b>Repositori GitHub:</b><br>
 <a href="https://github.com/zatailm/wcloudgui">https://github.com/zatailm/wcloudgui</a></p>
-<p><b>Lisensi:</b> gratis untuk keperluan pribadi &amp; pendidikan (CC BY-NC 4.0).<br>
-<a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a></p>
+<p><b>Lisensi:</b> perangkat lunak bebas berlisensi GNU General Public License v3 (GPLv3), tanpa jaminan.<br>
+<a href="https://www.gnu.org/licenses/gpl-3.0.html">GNU GPLv3</a> &middot; teks lengkap pada berkas LICENSE</p>
 </div>
 </body>
 </html>

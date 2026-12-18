@@ -14,9 +14,36 @@ Sebelumnya dikenal sebagai **WCGen** (WordCloud Generator). Textplora adalah kel
 
 > English summary at the bottom of this page.
 
+> [!IMPORTANT]
+> **Alat eksplorasi dan pembelajaran, bukan mesin penjawab.** Hasilnya adalah perkiraan otomatis yang perlu Anda periksa sendiri. Lihat [untuk apa Textplora](#untuk-apa-textplora) sebelum memakainya.
+
 <!-- Tambahkan tangkapan layar versi terbaru di sini, misalnya:
 ![Textplora](res/textplora.png)
 -->
+
+---
+
+## Untuk apa Textplora?
+
+Textplora adalah **alat eksplorasi dan pembelajaran dengan pemeriksaan bawaan**. Ia membantu Anda menjelajahi kumpulan teks, bukan menjawab pertanyaan penelitian untuk Anda.
+
+> [!TIP]
+> **Berguna untuk**
+>
+> - **Belajar metode.** Ubah ambang, aturan negasi, atau jumlah topik, lalu lihat sendiri bagaimana hasilnya berubah. Cocok untuk kelas metode penelitian dan praktikum.
+> - **Penjelajahan awal.** Dari ratusan atau ribuan teks (aduan, komentar, jawaban terbuka kuesioner, transkrip wawancara, ulasan pelanggan), temukan di mana sebaiknya Anda membaca lebih dekat.
+> - **Laporan metode yang bisa dikutip.** Setiap laporan mencatat versi, metode, dan pengaturan, sehingga analisisnya dapat dilaporkan dan diulang.
+> - **Memeriksa hasil otomatis** terhadap koding manual Anda di tab Validation.
+> - **Bekerja tanpa kode.** Tidak perlu memrogram, dan teks Anda tetap di komputer Anda.
+
+> [!WARNING]
+> **Bukan untuk**
+>
+> - Menyimpulkan sesuatu seperti "sentimen publik 70% negatif" lalu mengutipnya tanpa memeriksa sampelnya.
+> - Menggantikan pembacaan dan analisis oleh peneliti.
+> - Menilai individu.
+
+Semua hasil adalah perkiraan otomatis. Rinciannya ada di bagian [Memahami hasil dan batasannya](#memahami-hasil-dan-batasannya).
 
 ---
 
@@ -135,6 +162,6 @@ Panduan lebih rinci: [`PANDUAN_INSTALASI.txt`](PANDUAN_INSTALASI.txt). Cara memb
 
 ## English summary
 
-**Textplora** is a free desktop application for text analysis: word clouds, sentiment (TextBlob, VADER, Flair for English; the InSet lexicon and IndoRoBERTa for Indonesian), topics (LDA, NMF), keywords (YAKE, RAKE, TF-IDF), summaries, and a validation tab that compares the app's labels with your own manual coding (accuracy, F1, Cohen's kappa, McNemar test). Assumptions such as neutral thresholds and negation rules are editable, have defaults, and are disclosed in every report. Reports export to HTML, CSV, and Excel. The interface is available in English and Indonesian.
+**Textplora** is an exploration and learning tool with built-in checks, not an answer machine. It is a free desktop application for text analysis: word clouds, sentiment (TextBlob, VADER, Flair for English; the InSet lexicon and IndoRoBERTa for Indonesian), topics (LDA, NMF), keywords (YAKE, RAKE, TF-IDF), summaries, and a validation tab that compares the app's labels with your own manual coding (accuracy, F1, Cohen's kappa, McNemar test). Assumptions such as neutral thresholds and negation rules are editable, have defaults, and are disclosed in every report. Reports export to HTML, CSV, and Excel. The interface is available in English and Indonesian.
 
 Installers for Windows and macOS (Intel and Apple Silicon) are on the [Releases](https://github.com/zatailm/wcloudgui/releases) page; no Python installation is needed. The builds are unsigned, so Windows SmartScreen and macOS Gatekeeper show a warning on first launch (see above). Every result is an automatic estimate: each report ends with a validity note, and the Info buttons and the Validation tab help you check results before reporting them. Your text is processed locally; optional models and lexicons are downloaded once, after you confirm. Free software under the GNU General Public License v3 (GPLv3).

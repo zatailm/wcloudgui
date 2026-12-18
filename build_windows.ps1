@@ -6,4 +6,4 @@ pyinstaller packaging\textplora.spec --noconfirm
 dist\Textplora\Textplora.exe --selftest
 Write-Host "Self-test result:"; Get-Content "$HOME\.textplora\selftest.txt"
 # The installer needs Inno Setup 6 (https://jrsoftware.org/isinfo.php):
-#   & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" /DMyAppVersion=1.21 packaging\installer.iss
+#   & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" /DMyAppVersion=1.22 packaging\installer.iss

@@ -65,6 +65,21 @@ Pelajari lebih lanjut cara kerja tiap mode lewat menu **About** dan tombol info 
 
 ---
 
+## Memahami hasil dan batasannya
+
+Semua hasil Textplora adalah **perkiraan otomatis**, bukan kebenaran. Ketepatannya bergantung pada jenis teks, bahasa, dan metode yang dipilih. Beberapa hal yang perlu diingat:
+
+- **Sentimen:** mode berbasis leksikon (InSet, TextBlob, VADER) hanya melihat kata yang ada di kamusnya, sehingga konteks dan sindiran sebagian besar hilang. Mode berbasis model (IndoRoBERTa, Flair) belajar dari teks pelatihannya, sehingga teks formal seperti dokumen kebijakan atau transkrip wawancara bisa terbaca kurang baik dibandingkan komentar dan ulasan. VADER, TextBlob, dan Flair ditujukan untuk bahasa Inggris. Ambang dan rentang netral adalah pilihan, bukan fakta.
+- **Topik:** jumlah topik Anda yang menentukan, label topik adalah tafsiran manusia, dan model topik membutuhkan cukup banyak dokumen.
+- **Kata kunci dan word cloud:** statistik tentang kata dan seberapa sering muncul, bukan pemahaman makna. Hasilnya sangat dipengaruhi daftar stopword.
+- **Ringkasan:** memilih kalimat yang sudah ada dan bisa melewatkan hal penting.
+
+Sebelum hasil dipakai dalam tulisan atau keputusan, periksa sampelnya dengan membaca teksnya sendiri atau bandingkan dengan koding manual Anda di tab **Validation**. Cantumkan versi, metode, dan pengaturan yang tertera pada setiap laporan, dan jangan menggunakan hasil untuk menilai individu. Setiap laporan diakhiri **catatan validitas**, dan tombol **Info** di tiap mode menjelaskan lebih lanjut.
+
+Bagi yang mengumpulkan teks dari media sosial atau sumber lain: perhatikan izin, ketentuan platform, dan data pribadi.
+
+---
+
 ## Internet dan privasi
 
 - Teks, berkas, dan hasil analisis **tidak dikirim ke server mana pun**.
@@ -122,4 +137,4 @@ Panduan lebih rinci: [`PANDUAN_INSTALASI.txt`](PANDUAN_INSTALASI.txt). Cara memb
 
 **Textplora** is a free desktop application for text analysis: word clouds, sentiment (TextBlob, VADER, Flair for English; the InSet lexicon and IndoRoBERTa for Indonesian), topics (LDA, NMF), keywords (YAKE, RAKE, TF-IDF), summaries, and a validation tab that compares the app's labels with your own manual coding (accuracy, F1, Cohen's kappa, McNemar test). Assumptions such as neutral thresholds and negation rules are editable, have defaults, and are disclosed in every report. Reports export to HTML, CSV, and Excel. The interface is available in English and Indonesian.
 
-Installers for Windows and macOS (Intel and Apple Silicon) are on the [Releases](https://github.com/zatailm/wcloudgui/releases) page; no Python installation is needed. The builds are unsigned, so Windows SmartScreen and macOS Gatekeeper show a warning on first launch (see above). Your text is processed locally; optional models and lexicons are downloaded once, after you confirm. Free software under the GNU General Public License v3 (GPLv3).
+Installers for Windows and macOS (Intel and Apple Silicon) are on the [Releases](https://github.com/zatailm/wcloudgui/releases) page; no Python installation is needed. The builds are unsigned, so Windows SmartScreen and macOS Gatekeeper show a warning on first launch (see above). Every result is an automatic estimate: each report ends with a validity note, and the Info buttons and the Validation tab help you check results before reporting them. Your text is processed locally; optional models and lexicons are downloaded once, after you confirm. Free software under the GNU General Public License v3 (GPLv3).

@@ -86,7 +86,7 @@ BAGIAN C. CARA MENGUTIP
 -----------------------
 Kutip Textplora sebagai perangkat lunak (gaya APA 7):
 
-  Ilmam, M. A. Z. (2025). Textplora (Versi 1.21) [Perangkat lunak].
+  Ilmam, M. A. Z. (2025). Textplora (Versi 1.22) [Perangkat lunak].
   https://github.com/zatailm/wcloudgui
 
 Sebutkan versi yang Anda pakai (tampil di judul jendela dan di setiap laporan).
@@ -96,7 +96,7 @@ metode tulisan Anda.
 
 Contoh kalimat untuk bagian metode (sesuaikan dan isi angkanya sendiri):
 
-  "Sentimen dianalisis per kalimat dengan Textplora versi 1.21 (Ilmam, 2025)
+  "Sentimen dianalisis per kalimat dengan Textplora versi 1.22 (Ilmam, 2025)
   menggunakan model IndoRoBERTa (Wongso, 2023). Untuk menilai kecocokan model
   dengan data penelitian, sampel sebanyak [N] kalimat dikode secara manual oleh
   [jumlah] pengkode. Akurasi model terhadap koding manual adalah [..]% (interval

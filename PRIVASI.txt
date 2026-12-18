@@ -76,5 +76,5 @@ sebelum dianalisis dan sebelum hasilnya dibagikan. Pernyataan ini bukan nasihat 
 
 5. PERUBAHAN
 ------------
-Pernyataan ini menggambarkan perilaku Textplora versi 1.21. Jika perilaku
+Pernyataan ini menggambarkan perilaku Textplora versi 1.22. Jika perilaku
 berubah di versi berikutnya, berkas ini diperbarui.

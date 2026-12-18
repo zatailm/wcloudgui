@@ -1,4 +1,4 @@
-Textplora 1.21
+Textplora 1.22
 
 Cara menjalankan:
     python run_textplora.py

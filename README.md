@@ -1,10 +1,22 @@
 # Textplora
 
+[![DOI WCGen 1.5](https://zenodo.org/badge/937892074.svg)](https://doi.org/10.5281/zenodo.14916874)
+![Versi](https://img.shields.io/badge/versi-1.21-blue)
+![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS-lightgrey)
+![Lisensi](https://img.shields.io/badge/lisensi-GPLv3-green)
+![GUI](https://img.shields.io/badge/GUI-PySide6-yellow)
+
 Aplikasi desktop gratis untuk menganalisis teks: **word cloud, sentimen, topik, kata kunci, ringkasan**, dan **validasi hasil terhadap koding manual**. Berjalan di Windows dan macOS, dalam **bahasa Indonesia** dan **English**. Tanpa akun, tanpa iklan, dan teks Anda diproses di komputer Anda sendiri.
 
 Dibuat untuk peneliti, dosen, dan mahasiswa ilmu sosial yang tidak perlu bisa memrogram.
 
+Sebelumnya dikenal sebagai **WCGen** (WordCloud Generator). Textplora adalah kelanjutannya, dengan analisis sentimen, topik, kata kunci, dan validasi.
+
 > English summary at the bottom of this page.
+
+<!-- Tambahkan tangkapan layar versi terbaru di sini, misalnya:
+![Textplora](res/textplora.png)
+-->
 
 ---
 
@@ -69,13 +81,27 @@ Sebutkan versi yang Anda pakai (tampil di judul jendela dan di setiap laporan). 
 
 > Ilmam, M. A. Z. (2025). *Textplora* (Versi 1.21) [Perangkat lunak]. https://github.com/zatailm/wcloudgui
 
+Versi lama (WCGen 1.5) memiliki DOI tersendiri: [10.5281/zenodo.14916874](https://doi.org/10.5281/zenodo.14916874).
+
 Setiap laporan Textplora mencantumkan metode, pengaturan, dan keterbatasannya. Sertakan informasi itu pada bagian metode tulisan Anda. Cara mengutip metode dan data yang dipakai ada di [`LISENSI_DAN_KUTIPAN.txt`](LISENSI_DAN_KUTIPAN.txt).
 
 ---
 
 ## Lisensi
 
-Gratis untuk keperluan pribadi dan pendidikan, dengan lisensi [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). Pustaka, leksikon, dan model pihak ketiga tetap tunduk pada lisensinya masing-masing; daftarnya ada di [`LISENSI_DAN_KUTIPAN.txt`](LISENSI_DAN_KUTIPAN.txt).
+Textplora adalah perangkat lunak bebas di bawah [GNU General Public License v3 (GPLv3)](https://www.gnu.org/licenses/gpl-3.0.html); teks lengkapnya ada di [`LICENSE`](LICENSE). Anda boleh memakai, mempelajari, menyalin, dan mengubahnya, termasuk untuk penelitian dan pengajaran. Jika Anda membagikan Textplora atau hasil modifikasinya, lisensinya tetap GPLv3 dan kode sumbernya harus tersedia. Tanpa jaminan apa pun.
+
+Hasil analisis Anda (laporan, grafik, tabel) bebas dipakai dalam tulisan Anda. Mohon kutip Textplora (lihat di atas). Pustaka, leksikon, dan model pihak ketiga tetap tunduk pada lisensinya masing-masing; daftarnya ada di [`LISENSI_DAN_KUTIPAN.txt`](LISENSI_DAN_KUTIPAN.txt).
+
+---
+
+## Berkontribusi
+
+Laporan galat dan usulan fitur sangat diterima lewat [Issues](https://github.com/zatailm/wcloudgui/issues). Anda juga bisa membuat fork dan mengirim Pull Request. Saat melaporkan galat, sertakan versi Textplora dan, jika ada, isi berkas log di `~/.textplora/logs/textplora.log` (folder `.textplora` ada di folder pengguna Anda). Hapus teks pribadi dari log sebelum membagikannya.
+
+## Kontak
+
+Email: inizata@gmail.com. GitHub: [zatailm/wcloudgui](https://github.com/zatailm/wcloudgui).
 
 ---
 
@@ -96,4 +122,4 @@ Panduan lebih rinci: [`PANDUAN_INSTALASI.txt`](PANDUAN_INSTALASI.txt). Cara memb
 
 **Textplora** is a free desktop application for text analysis: word clouds, sentiment (TextBlob, VADER, Flair for English; the InSet lexicon and IndoRoBERTa for Indonesian), topics (LDA, NMF), keywords (YAKE, RAKE, TF-IDF), summaries, and a validation tab that compares the app's labels with your own manual coding (accuracy, F1, Cohen's kappa, McNemar test). Assumptions such as neutral thresholds and negation rules are editable, have defaults, and are disclosed in every report. Reports export to HTML, CSV, and Excel. The interface is available in English and Indonesian.
 
-Installers for Windows and macOS (Intel and Apple Silicon) are on the [Releases](https://github.com/zatailm/wcloudgui/releases) page; no Python installation is needed. The builds are unsigned, so Windows SmartScreen and macOS Gatekeeper show a warning on first launch (see above). Your text is processed locally; optional models and lexicons are downloaded once, after you confirm. Free for personal and educational use under CC BY-NC 4.0.
+Installers for Windows and macOS (Intel and Apple Silicon) are on the [Releases](https://github.com/zatailm/wcloudgui/releases) page; no Python installation is needed. The builds are unsigned, so Windows SmartScreen and macOS Gatekeeper show a warning on first launch (see above). Your text is processed locally; optional models and lexicons are downloaded once, after you confirm. Free software under the GNU General Public License v3 (GPLv3).

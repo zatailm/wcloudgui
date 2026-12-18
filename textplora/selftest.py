@@ -4,6 +4,7 @@ without showing it. The result is printed and also written to ~/.textplora/selft
 windowed program on Windows has no console. The exit code is 0 only when nothing essential failed."""
 
 import importlib
+import os
 import sys
 import traceback
 from pathlib import Path
@@ -89,11 +90,14 @@ def run():
         lines.append(f"{'ok   ' if Path(path).exists() else 'warn '} {label} file {path}")
     lines.append("SELFTEST OK" if not failed else f"SELFTEST FAILED ({failed})")
     text = "\n".join(lines)
-    print(text)
+    print(text, flush=True)
     try:
         out = Path.home() / ".textplora" / "selftest.txt"
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(text, encoding="utf-8")
     except Exception:
         pass
-    return 1 if failed else 0
+    code = 1 if failed else 0
+    sys.stdout.flush()
+    sys.stderr.flush()
+    os._exit(code)

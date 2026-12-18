@@ -4,7 +4,6 @@ without showing it. The result is printed and also written to ~/.textplora/selft
 windowed program on Windows has no console. The exit code is 0 only when nothing essential failed."""
 
 import importlib
-import os
 import sys
 import traceback
 from pathlib import Path
@@ -59,7 +58,11 @@ def _check_window():
     app = QApplication.instance() or QApplication(sys.argv)
     window = MainClass()
     app.processEvents()
-    window.close()
+    # Do NOT call window.close(): it asks "Are you sure you want to exit?" and would wait for a click forever.
+    try:
+        window.thread_manager.stop_all_threads()
+    except Exception:
+        pass
 
 
 CHECKS = [("word cloud (font data)", _check_wordcloud), ("VADER lexicon", _check_vader),
@@ -71,33 +74,42 @@ CHECKS = [("word cloud (font data)", _check_wordcloud), ("VADER lexicon", _check
 def run():
     lines, failed = [f"Textplora {APP_VERSION} self-test", f"Program folder: {APP_DIR}",
                      f"Frozen build: {bool(getattr(sys, 'frozen', False))}"], 0
+    for line in lines:
+        if sys.stdout is not None:
+            print(line, flush=True)
+
+    out = Path.home() / ".textplora" / "selftest.txt"
+
+    def save():
+        try:
+            out.parent.mkdir(parents=True, exist_ok=True)
+            out.write_text("\n".join(lines), encoding="utf-8")
+        except Exception:
+            pass
+
+    def note(line):
+        lines.append(line)
+        if sys.stdout is not None:  # a windowed Windows build has no console
+            print(line, flush=True)  # shown at once, so a hang still leaves a trail in the log
+        save()
+
     for name in LIBRARIES:
         try:
             importlib.import_module(name)
-            lines.append(f"ok    import {name}")
+            note(f"ok    import {name}")
         except Exception as e:
             failed += 1
-            lines.append(f"FAIL  import {name}: {e}")
+            note(f"FAIL  import {name}: {e}")
     for label, check in CHECKS:
+        note(f"..    running: {label}")
         try:
             check()
-            lines.append(f"ok    {label}")
+            note(f"ok    {label}")
         except Exception as e:
             failed += 1
-            lines.append(f"FAIL  {label}: {e}")
-            lines.append(traceback.format_exc(limit=3))
+            note(f"FAIL  {label}: {e}")
+            note(traceback.format_exc(limit=3))
     for label, path in (("icon", ICON_PATH), ("logo", logo_path)):
-        lines.append(f"{'ok   ' if Path(path).exists() else 'warn '} {label} file {path}")
-    lines.append("SELFTEST OK" if not failed else f"SELFTEST FAILED ({failed})")
-    text = "\n".join(lines)
-    print(text, flush=True)
-    try:
-        out = Path.home() / ".textplora" / "selftest.txt"
-        out.parent.mkdir(parents=True, exist_ok=True)
-        out.write_text(text, encoding="utf-8")
-    except Exception:
-        pass
-    code = 1 if failed else 0
-    sys.stdout.flush()
-    sys.stderr.flush()
-    os._exit(code)
+        note(f"{'ok   ' if Path(path).exists() else 'warn '} {label} file {path}")
+    note("SELFTEST OK" if not failed else f"SELFTEST FAILED ({failed})")
+    return 1 if failed else 0

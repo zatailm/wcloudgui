@@ -28,7 +28,10 @@ def main():
     app.setOrganizationName("Textplora")
     if selftest:
         from .selftest import run
-        sys.exit(run())
+        code = run()
+        if sys.stdout is not None:
+            sys.stdout.flush()
+        os._exit(code)  # leave at once: background threads must not keep the test waiting
     loop = QEventLoop(app)
     asyncio.set_event_loop(loop)
 

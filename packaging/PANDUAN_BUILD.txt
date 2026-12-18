@@ -40,7 +40,7 @@ CARA MEMBUAT INSTALLER DI GITHUB
      Textplora-Windows              Textplora-<versi>-Setup-Windows.exe
      Textplora-macOS-intel          Textplora-<versi>-macOS-intel.dmg
      Textplora-macOS-apple-silicon  Textplora-<versi>-macOS-apple-silicon.dmg
-4. Untuk rilis resmi: beri tag, misalnya  git tag v1.21 && git push origin v1.21 . Berkas akan
+4. Untuk rilis resmi: beri tag, misalnya  git tag v1.22 && git push origin v1.22 . Berkas akan
    dilampirkan ke rilis berstatus DRAFT; periksa dulu, baru terbitkan.
 Untuk repositori publik, menit build GitHub Actions gratis. Untuk repositori privat ada kuota bulanan, dan
 build macOS memakai kuota lebih besar daripada Linux.

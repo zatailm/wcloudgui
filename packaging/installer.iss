@@ -1,5 +1,5 @@
 ; Inno Setup script for the Windows installer.
-;   iscc /DMyAppVersion=1.21 packaging\installer.iss
+;   iscc /DMyAppVersion=1.22 packaging\installer.iss
 #ifndef MyAppVersion
   #define MyAppVersion "0.0"
 #endif

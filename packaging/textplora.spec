@@ -4,7 +4,7 @@
 # Result: dist/Textplora/ (Windows, Linux) and dist/Textplora.app (macOS).
 import sys
 from pathlib import Path
-from PyInstaller.utils.hooks import collect_all, collect_submodules
+from PyInstaller.utils.hooks import collect_all, collect_submodules, copy_metadata
 
 ROOT = Path(SPECPATH).resolve().parent
 sys.path.insert(0, str(ROOT))
@@ -25,6 +25,14 @@ for package in ("wordcloud", "textblob", "vaderSentiment", "yake", "langdetect",
         datas += d; binaries += b; hiddenimports += h
     except Exception as error:
         print(f"[spec] {package}: not collected ({error})")
+# Flair and transformers ask importlib.metadata which versions of their helper libraries are installed
+# (for example gdown), so the *.dist-info folders of these packages and of everything they need are copied too.
+for package in ("flair", "transformers", "gdown", "huggingface_hub", "tokenizers", "safetensors", "tqdm",
+                "regex", "requests", "packaging", "filelock", "numpy", "pyyaml", "torch"):
+    try:
+        datas += copy_metadata(package, recursive=True)
+    except Exception as error:
+        print(f"[spec] {package}: metadata not copied ({error})")
 for package in ("sklearn", "pandas", "openpyxl", "xlrd", "pypdf"):
     try:
         hiddenimports += collect_submodules(package)

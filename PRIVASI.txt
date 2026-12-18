@@ -1,0 +1,80 @@
+PERNYATAAN PRIVASI TEXTPLORA
+============================
+
+Ringkasnya: teks, berkas, dan hasil analisis Anda diproses di komputer Anda sendiri.
+Textplora tidak mengirim isi teks Anda ke server mana pun, tidak memiliki akun,
+iklan, atau pelacakan pemakaian, dan tidak menghubungi server mana pun tanpa
+tindakan Anda (mengunduh, menekan tombol analisis, atau mengklik indikator koneksi). Berikut rinciannya, termasuk koneksi internet yang
+memang terjadi.
+
+
+1. DATA ANDA
+------------
+- Berkas yang Anda buka (txt, pdf, docx, csv, xlsx) dibaca dan dianalisis secara lokal.
+- Semua mode sentimen, topik, kata kunci, ringkasan, dan word cloud berjalan di
+  komputer Anda. Tidak ada layanan terjemahan atau analisis daring.
+- Hasil (laporan HTML, CSV, gambar) hanya disimpan ke lokasi yang Anda pilih sendiri.
+
+
+2. KONEKSI INTERNET YANG TERJADI
+--------------------------------
+a) Unduhan sekali waktu, hanya setelah Anda menyetujui kotak konfirmasi:
+   - Leksikon InSet dari raw.githubusercontent.com (repositori penulis InSet).
+   - Model IndoRoBERTa dari Hugging Face Hub (melalui pustaka transformers).
+   - Model Flair dari server Flair/Hugging Face (melalui pustaka flair).
+   - Data NLTK dari server NLTK.
+   Server tujuan dapat melihat alamat IP Anda dan berkas yang diminta, seperti pada
+   unduhan berkas biasa. Isi teks Anda tidak ikut terkirim.
+
+b) Pustaka Hugging Face dapat menghubungi Hub saat memuat model, juga ketika model
+   sudah diunduh, untuk memeriksa pembaruan, dan dapat menyertakan versi pustaka
+   dalam permintaannya. Jika Anda ingin sepenuhnya luring setelah model terunduh,
+   atur variabel lingkungan HF_HUB_OFFLINE=1 sebelum menjalankan Textplora
+   (dan HF_HUB_DISABLE_TELEMETRY=1 untuk mematikan data telemetri pustaka).
+
+c) Indikator koneksi di bilah status (lingkaran di pojok kanan bawah) tidak memeriksa
+   apa pun sendiri; warnanya abu-abu sampai Anda mengkliknya. Hanya saat diklik,
+   Textplora membuka sambungan TCP singkat ke alamat 8.8.8.8 port 53 (server DNS
+   publik Google) untuk mengetahui apakah internet tersedia. Tidak ada data Anda
+   yang dikirim melalui sambungan itu, tetapi jaringan Anda dan operator alamat
+   tersebut dapat melihat bahwa komputer Anda menghubunginya.
+
+
+3. YANG DISIMPAN DI KOMPUTER ANDA
+---------------------------------
+- Folder .textplora di folder pengguna:
+    inset/   leksikon InSet yang diunduh
+    logs/    berkas log (textplora.log), dibatasi sekitar 1 MB per berkas dan
+             5 berkas cadangan. Log berisi peristiwa teknis dan pesan galat.
+             Isi teks Anda tidak sengaja dicatat, tetapi pesan galat dari
+             pustaka lain kadang memuat nama berkas atau potongan teks.
+             Periksa log sebelum membagikannya.
+- Model yang diunduh (folder .cache/huggingface, .flair, nltk_data).
+- Selama unduhan model, pustaka dapat memakai berkas sementara di folder sementara
+  sistem; sistem operasi biasanya membersihkannya sendiri.
+- Pengaturan tampilan dan analisis (ukuran jendela, ukuran teks, mode sentimen
+  terakhir, aturan InSet, ambang netral) disimpan lewat mekanisme pengaturan
+  sistem: file plist di macOS dan registri pengguna di Windows. Isi teks dan
+  hasil analisis tidak disimpan di sana. Tombol "Reset Settings" menghapusnya.
+- Judul jendela tidak lagi menampilkan nama pengguna sistem.
+- Bila program dijalankan dengan opsi --selftest (hanya untuk menguji build), hasil ujinya ditulis ke .textplora/selftest.txt.
+- Pilihan bahasa antarmuka disimpan dengan cara yang sama (kunci ui/language) dan tidak dihapus oleh Reset Settings.
+
+Berkas laporan dan CSV yang Anda simpan memuat kalimat dari data Anda, nama berkas
+sumber, dan pengaturan analisis. Perlakukan berkas itu sesuai sensitivitas data asal.
+
+
+4. DATA PRIBADI DALAM PENELITIAN
+--------------------------------
+Jika teks yang dianalisis memuat data pribadi (misalnya tanggapan responden atau
+komentar yang dapat dikaitkan dengan orang tertentu), tanggung jawab atas izin,
+persetujuan etik, anonimisasi, dan kepatuhan pada aturan yang berlaku (di Indonesia
+antara lain Undang-Undang No. 27 Tahun 2022 tentang Pelindungan Data Pribadi)
+ada pada peneliti sebagai pengguna. Pertimbangkan menghapus identitas dari teks
+sebelum dianalisis dan sebelum hasilnya dibagikan. Pernyataan ini bukan nasihat hukum.
+
+
+5. PERUBAHAN
+------------
+Pernyataan ini menggambarkan perilaku Textplora versi 1.21. Jika perilaku
+berubah di versi berikutnya, berkas ini diperbarui.

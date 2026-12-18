@@ -1,0 +1,91 @@
+PANDUAN MEMBUAT INSTALLER TEXTPLORA (untuk pembuat aplikasi)
+=============================================================
+
+STATUS YANG JUJUR
+-----------------
+Berkas di folder ini (spec PyInstaller, skrip Inno Setup, alur kerja GitHub Actions, uji mandiri
+--selftest) sudah ditulis dan diperiksa sintaksisnya, tetapi BELUM PERNAH dijalankan untuk membangun
+installer sungguhan. Lingkungan tempat berkas ini disusun tidak punya PyInstaller, Inno Setup, Windows,
+maupun akses jaringan. Karena itu, anggap build pertama sebagai uji coba. Aplikasi yang memakai PyTorch,
+transformers, dan Flair hampir selalu memerlukan satu-dua putaran perbaikan pada daftar hiddenimports atau
+data file. Alat bantunya sudah disiapkan: setiap build menjalankan "Textplora --selftest", yang
+mengimpor semua pustaka dan mencoba satu pekerjaan kecil tiap jenis (awan kata, VADER, TextBlob, deteksi
+bahasa, YAKE, topik, InSet, membuka jendela). Hasilnya ada di log GitHub Actions dan di
+~/.textplora/selftest.txt. Baris "FAIL ..." langsung menunjukkan apa yang kurang.
+
+ISI FOLDER
+----------
+  run_textplora.py, textplora/        kode program
+  requirements.txt                    pustaka (versi sama di Windows, Mac Intel, Mac Apple Silicon)
+  requirements-build.txt              tambahan: pyinstaller
+  packaging/textplora.spec            resep PyInstaller (folder tanpa konsol; .app di macOS)
+  packaging/installer.iss             installer Windows (Inno Setup 6)
+  packaging/make_icons.py             membuat icon.ico dan icon.icns dari logo.png
+  .github/workflows/build.yml         build otomatis di GitHub (Windows, Mac Intel, Mac Apple Silicon)
+  build_windows.ps1, build_macos.sh   build di komputer sendiri
+
+YANG PERLU ANDA SIAPKAN
+-----------------------
+1. Letakkan icon.ico dan logo.png (yang selama ini Anda pakai) di folder utama, sejajar dengan
+   run_textplora.py. Jika logo.png persegi dan 1024 piksel atau lebih, make_icons.py membuat ikon Windows
+   dan macOS dari situ. Tanpa file ini build tetap jalan, hanya tanpa ikon dan logo.
+2. Salin seluruh isi folder ini ke akar repositori GitHub (zatailm/wcloudgui), supaya
+   .github/workflows/build.yml berada di akar repositori.
+
+CARA MEMBUAT INSTALLER DI GITHUB
+--------------------------------
+1. Buka repositori > tab Actions > "Build installers" > Run workflow.
+2. Tunggu. Tiga tugas berjalan: windows, macos (intel), macos (apple-silicon).
+3. Hasilnya ada di bagian Artifacts pada halaman proses itu:
+     Textplora-Windows              Textplora-<versi>-Setup-Windows.exe
+     Textplora-macOS-intel          Textplora-<versi>-macOS-intel.dmg
+     Textplora-macOS-apple-silicon  Textplora-<versi>-macOS-apple-silicon.dmg
+4. Untuk rilis resmi: beri tag, misalnya  git tag v1.21 && git push origin v1.21 . Berkas akan
+   dilampirkan ke rilis berstatus DRAFT; periksa dulu, baru terbitkan.
+Untuk repositori publik, menit build GitHub Actions gratis. Untuk repositori privat ada kuota bulanan, dan
+build macOS memakai kuota lebih besar daripada Linux.
+
+CARA MEMBUAT DI KOMPUTER SENDIRI
+--------------------------------
+  Windows (Python 3.12):  .\build_windows.ps1
+  Mac (Python 3.12):      bash build_macos.sh
+Build di Mac hanya jalan pada jenis Mac yang dipakai membangunnya (Intel atau Apple Silicon).
+
+MEMBACA HASIL --selftest
+------------------------
+  ok     ...   bagian itu berfungsi
+  warn   ...   ikon atau logo tidak ditemukan (tidak fatal)
+  FAIL   ...   ada yang kurang; tambahkan paket ke daftar di packaging/textplora.spec
+               (misalnya ke daftar collect_all) lalu bangun ulang
+Contoh: jika "FAIL import flair", Flair belum terkumpul dengan benar.
+
+APA YANG DILIHAT PENGGUNA (build tanpa tanda tangan)
+----------------------------------------------------
+Build ini tidak ditandatangani. Itu berarti peringatan keamanan sistem saat pertama membuka:
+  Windows: layar biru SmartScreen "Windows protected your PC". Pengguna memilih "More info" lalu "Run
+           anyway". Peringatan berkurang seiring reputasi unduhan, atau hilang dengan sertifikat tanda tangan
+           kode (berbayar, dan sekarang umumnya diterbitkan pada perangkat keras/cloud).
+  Mac:     Gatekeeper menolak aplikasi dari pengembang tak dikenal. Pengguna membuka dengan klik kanan pada
+           Textplora.app > Open, atau di Pengaturan Sistem > Privasi & Keamanan > "Open Anyway". Untuk
+           menghilangkan peringatan sepenuhnya diperlukan Apple Developer Program (berbayar per tahun) dan
+           tahap notarization. Itu bisa ditambahkan ke alur kerja nanti jika Anda memutuskan memakainya.
+Tuliskan langkah ini di halaman unduhan agar pengguna tidak mengira aplikasinya rusak.
+
+UKURAN
+------
+PyTorch membuat paket besar. Perkirakan ratusan MB, dan bisa mendekati 1 GB; angka pastinya baru diketahui
+setelah build pertama. Model Flair, IndoRoBERTa, dan leksikon InSet TIDAK ikut dalam installer: diunduh saat
+dipakai, dengan konfirmasi (lihat PRIVASI.txt).
+
+YANG TETAP DI KOMPUTER PENGGUNA SETELAH DIHAPUS
+-----------------------------------------------
+Pengaturan, log, dan model yang diunduh (folder .textplora, .cache/huggingface, .flair, nltk_data)
+tidak dihapus oleh uninstaller. Sebutkan ini di PRIVASI.txt saat Anda menyesuaikannya untuk pengguna
+installer.
+
+YANG MASIH PERLU ANDA PUTUSKAN
+------------------------------
+- Lisensi: berkas lisensi belum dipasang pada halaman installer karena keputusan lisensi (CC BY-NC
+  dalam About vs GPLv3 pada YAKE, status InSet) belum final.
+- PANDUAN_INSTALASI.txt masih untuk pemasangan lewat pip; perlu versi untuk pengguna installer.
+- Tanda tangan kode (Windows) dan Apple Developer + notarization (Mac): opsional, berbayar.

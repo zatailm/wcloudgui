@@ -1,0 +1,148 @@
+LISENSI DAN CARA MENGUTIP TEXTPLORA
+===================================
+
+
+BAGIAN A. LISENSI TEXTPLORA
+---------------------------
+Textplora (c) 2025 M. Adib Zata Ilmam.
+Ketentuan yang tertera pada menu About: gratis untuk keperluan pribadi dan
+pendidikan, dengan lisensi Creative Commons Atribusi-NonKomersial 4.0
+(CC BY-NC 4.0): https://creativecommons.org/licenses/by-nc/4.0/
+Repositori: https://github.com/zatailm/wcloudgui
+
+
+BAGIAN B. KOMPONEN PIHAK KETIGA
+-------------------------------
+Textplora memakai pustaka dan data berikut. Textplora tidak menyertakan kode atau
+data mereka di dalam paketnya; pustaka dipasang terpisah melalui pip, dan
+leksikon serta model diunduh langsung dari sumbernya setelah Anda setuju.
+Masing-masing tetap tunduk pada lisensinya sendiri.
+
+Kolom "Cek": V = lisensi diperiksa dari metadata paket atau halaman resminya saat
+berkas ini disusun; - = berdasarkan pengetahuan umum, belum diperiksa ulang.
+Periksa lisensi resmi sebelum mendistribusikan ulang.
+
+Pustaka                 Fungsi di Textplora                     Lisensi            Cek
+----------------------  --------------------------------------  -----------------  ---
+PySide6 (Qt for Python) antarmuka                               LGPLv3 / GPLv3     -
+qasync                  penghubung Qt dan asyncio                BSD                -
+matplotlib              grafik                                   Lisensi Matplotlib (berbasis PSF)  V
+Pillow                  gambar                                   MIT-CMU (HPND)     V
+wordcloud               word cloud                               MIT                -
+psutil                  pemantauan memori                        BSD-3-Clause       V
+pandas                  membaca csv dan xlsx                     BSD-3-Clause       V
+openpyxl, xlrd          membaca xlsx dan xls                     MIT, BSD           V
+pypdf                   membaca pdf                              BSD-3-Clause       V
+python-docx             membaca docx                             MIT                V
+scikit-learn            TF-IDF, LDA, NMF                         BSD-3-Clause       V
+NumPy                   perhitungan numerik                      BSD-3-Clause       V
+NLTK                    pemisah kalimat, stopword                Apache-2.0         -
+TextBlob                sentimen (Inggris)                       MIT                -
+vaderSentiment          sentimen (Inggris)                       MIT                -
+langdetect              deteksi bahasa                           Apache-2.0         -
+sumy                    ringkasan (LSA)                          Apache-2.0         -
+rake-nltk               kata kunci RAKE                          MIT                -
+YAKE                    kata kunci YAKE                          GPLv3 (*)          V
+Flair                   sentimen (Inggris)                       MIT                -
+PyTorch                 menjalankan model                        BSD-3-Clause       -
+transformers            menjalankan IndoRoBERTa                  Apache-2.0         -
+sentencepiece           tokenisasi model                         Apache-2.0         -
+
+(*) YAKE dinyatakan berlisensi GPLv3 pada halaman PyPI-nya. Textplora tidak
+    menyertakan kodenya; YAKE dipasang terpisah dan hanya dimuat saat Anda memilih
+    metode kata kunci YAKE.
+
+Data dan model:
+
+- InSet (leksikon sentimen bahasa Indonesia), Koto dan Rahmaningtyas (2017).
+  Repositori sumber: https://github.com/fajri91/InSet
+  Repositori itu tidak mencantumkan lisensi atau syarat penggunaan yang dapat
+  dibaca pada saat berkas ini disusun. Karena itu Textplora tidak menyertakan
+  InSet; leksikon diunduh dari repositori penulis ke komputer Anda. Untuk
+  penggunaan di luar penelitian atau pembelajaran, hubungi penulisnya.
+- IndoRoBERTa: model w11wo/indonesian-roberta-base-sentiment-classifier
+  (Wilson Wongso), lisensi MIT menurut halaman modelnya di Hugging Face.
+  Dilatih ulang dari Indonesian RoBERTa Base pada dataset SmSA dari IndoNLU
+  (komentar dan ulasan berbahasa Indonesia).
+  https://huggingface.co/w11wo/indonesian-roberta-base-sentiment-classifier
+
+
+BAGIAN C. CARA MENGUTIP
+-----------------------
+Kutip Textplora sebagai perangkat lunak (gaya APA 7):
+
+  Ilmam, M. A. Z. (2025). Textplora (Versi 1.21) [Perangkat lunak].
+  https://github.com/zatailm/wcloudgui
+
+Sebutkan versi yang Anda pakai (tampil di judul jendela dan di setiap laporan).
+Kutip juga metode yang Anda pakai (Bagian D). Setiap laporan Textplora mencantumkan
+metode, pengaturan, dan keterbatasannya; sertakan informasi itu pada bagian
+metode tulisan Anda.
+
+Contoh kalimat untuk bagian metode (sesuaikan dan isi angkanya sendiri):
+
+  "Sentimen dianalisis per kalimat dengan Textplora versi 1.21 (Ilmam, 2025)
+  menggunakan model IndoRoBERTa (Wongso, 2023). Untuk menilai kecocokan model
+  dengan data penelitian, sampel sebanyak [N] kalimat dikode secara manual oleh
+  [jumlah] pengkode. Akurasi model terhadap koding manual adalah [..]% (interval
+  kepercayaan 95% [..]-[..]%), macro-F1 [..], dan kappa Cohen [..] (Cohen, 1960)."
+
+
+BAGIAN D. DAFTAR PUSTAKA METODE
+-------------------------------
+Sentimen
+  Akbik, A., Bergmann, T., Blythe, D., Rasul, K., Schweter, S., & Vollgraf, R.
+    (2019). FLAIR: An easy-to-use framework for state-of-the-art NLP. Proceedings
+    of NAACL 2019 (Demonstrations), 54-59.
+  Hutto, C. J., & Gilbert, E. (2014). VADER: A parsimonious rule-based model for
+    sentiment analysis of social media text. Proceedings of the 8th International
+    AAAI Conference on Weblogs and Social Media, 216-225.
+  Koto, F., & Rahmaningtyas, G. Y. (2017). InSet lexicon: Evaluation of a word list
+    for Indonesian sentiment analysis in microblogs. Proceedings of the 21st
+    International Conference on Asian Language Processing (IALP). IEEE.
+  Wilie, B., Vincentio, K., Winata, G. I., Cahyawijaya, S., Li, X., Lim, Z. Y.,
+    ... Purwarianti, A. (2020). IndoNLU: Benchmark and resources for evaluating
+    Indonesian natural language understanding. Proceedings of AACL-IJCNLP 2020,
+    843-857.
+  Wongso, W. (2023). indonesian-roberta-base-sentiment-classifier [Model].
+    Hugging Face. https://huggingface.co/w11wo/indonesian-roberta-base-sentiment-classifier
+  Wolf, T., Debut, L., Sanh, V., Chaumond, J., Delangue, C., Moi, A., ... Rush, A. M.
+    (2020). Transformers: State-of-the-art natural language processing. Proceedings
+    of EMNLP 2020 (System Demonstrations), 38-45.
+  (Aturan negasi, kata kontras, dan ambang netral pada mode InSet adalah heuristik
+  Textplora, bukan bagian dari InSet; laporkan nilainya seperti tercantum di laporan.)
+
+Topik dan kata kunci
+  Blei, D. M., Ng, A. Y., & Jordan, M. I. (2003). Latent Dirichlet allocation.
+    Journal of Machine Learning Research, 3, 993-1022.
+  Lee, D. D., & Seung, H. S. (1999). Learning the parts of objects by non-negative
+    matrix factorization. Nature, 401(6755), 788-791.
+  Mimno, D., Wallach, H. M., Talley, E., Leenders, M., & McCallum, A. (2011).
+    Optimizing semantic coherence in topic models. Proceedings of EMNLP 2011, 262-272.
+  Campos, R., Mangaravite, V., Pasquali, A., Jorge, A., Nunes, C., & Jatowt, A.
+    (2020). YAKE! Keyword extraction from single documents using multiple local
+    features. Information Sciences, 509, 257-289.
+  Rose, S., Engel, D., Cramer, N., & Cowley, W. (2010). Automatic keyword extraction
+    from individual documents. Dalam M. W. Berry & J. Kogan (Eds.), Text mining:
+    Applications and theory (hlm. 1-20). Wiley.
+  Pedregosa, F., Varoquaux, G., Gramfort, A., Michel, V., Thirion, B., Grisel, O.,
+    ... Duchesnay, E. (2011). Scikit-learn: Machine learning in Python. Journal of
+    Machine Learning Research, 12, 2825-2830.
+
+Ringkasan
+  Steinberger, J., & Jezek, K. (2004). Using latent semantic analysis in text
+    summarization and summary evaluation. Proceedings of ISIM 2004, 93-100.
+  (Diterapkan melalui pustaka sumy.)
+
+Validasi (tab Validation)
+  Cohen, J. (1960). A coefficient of agreement for nominal scales. Educational and
+    Psychological Measurement, 20(1), 37-46.
+  Landis, J. R., & Koch, G. G. (1977). The measurement of observer agreement for
+    categorical data. Biometrics, 33(1), 159-174.
+  McNemar, Q. (1947). Note on the sampling error of the difference between
+    correlated proportions or percentages. Psychometrika, 12(2), 153-157.
+  Wilson, E. B. (1927). Probable inference, the law of succession, and statistical
+    inference. Journal of the American Statistical Association, 22(158), 209-212.
+
+Catatan: periksa kembali rincian setiap rujukan (tahun, halaman) pada sumber
+aslinya sebelum memasukkannya ke naskah Anda.

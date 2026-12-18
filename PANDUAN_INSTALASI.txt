@@ -1,0 +1,122 @@
+PANDUAN INSTALASI TEXTPLORA
+===========================
+
+Panduan ini untuk pengguna yang belum terbiasa memakai terminal. Ikuti langkahnya
+berurutan. Perintah yang diketik ditulis dengan awalan dua spasi.
+
+Status pengujian: macOS (Intel) dengan Python 3.12 sudah diuji pembuat aplikasi.
+Windows dan Linux belum diuji. Jika Anda menemukan masalah, kirim isi berkas log
+(lihat bagian "Jika ada masalah").
+
+
+1. YANG ANDA BUTUHKAN
+---------------------
+- Komputer dengan koneksi internet untuk pemasangan awal.
+- Ruang disk kosong sekitar 4 GB (perkiraan: pustaka sekitar 3 GB, model IndoRoBERTa
+  sekitar 500 MB, model Flair sekitar 253 MB; model hanya diunduh bila Anda
+  memakainya).
+- Python versi 3.12. Versi lain, terutama 3.13, dapat gagal memasang pustaka model.
+  Cara termudah menyediakan versi yang tepat adalah memakai Miniconda (langkah 2).
+
+
+2. PASANG MINICONDA (SEKALI SAJA)
+---------------------------------
+Unduh Miniconda untuk sistem Anda dari halaman resmi:
+  https://www.anaconda.com/docs/getting-started/miniconda/install
+Pasang seperti aplikasi biasa.
+
+- Mac: buka aplikasi "Terminal".
+- Windows: buka "Anaconda Prompt" dari menu Start.
+
+
+3. SIAPKAN LINGKUNGAN KHUSUS UNTUK TEXTPLORA
+--------------------------------------------
+Lingkungan terpisah menjaga Python lain di komputer Anda tidak terganggu.
+Ketik satu per satu, tekan Enter setelah tiap baris:
+
+  conda create -n textplora python=3.12 -y
+  conda activate textplora
+
+Setelah langkah kedua, awal baris terminal akan menampilkan (textplora).
+
+
+4. PASANG PUSTAKA
+-----------------
+Ekstrak berkas zip Textplora ke sebuah folder, misalnya Documents/textplora.
+Pindah ke folder itu. Contoh Mac:
+
+  cd ~/Documents/textplora
+
+Contoh Windows (sesuaikan nama pengguna dan lokasi):
+
+  cd %USERPROFILE%\Documents\textplora
+
+Pastikan di folder itu ada berkas run_textplora.py dan requirements.txt, lalu:
+
+  pip install -r requirements.txt
+
+Proses ini memakan waktu beberapa menit sampai lebih dari setengah jam, tergantung
+koneksi. Tunggu sampai kursor kembali.
+
+
+5. JALANKAN TEXTPLORA
+---------------------
+Pada kali berikutnya cukup langkah ini:
+
+  conda activate textplora
+  cd (folder Textplora)
+  python run_textplora.py
+
+Jendela Textplora akan terbuka.
+
+
+6. UNDUHAN PADA PEMAKAIAN PERTAMA
+---------------------------------
+Textplora tidak mengunduh apa pun sebelum Anda menekan tombol analisis. Bila sebuah
+fitur membutuhkan data atau model yang belum ada, Textplora menampilkan kotak
+konfirmasi beserta ukurannya. Anda boleh menolak.
+
+  - Leksikon InSet (kurang dari 1 MB): mode sentimen Indonesia (InSet).
+  - Model IndoRoBERTa (sekitar 500 MB): mode sentimen Indonesia (IndoRoBERTa).
+  - Model Flair (sekitar 253 MB): mode sentimen Flair untuk teks Inggris.
+  - Data NLTK (kecil): pemisah kalimat dan daftar stopword.
+
+Setelah diunduh, mode tersebut dapat dipakai tanpa internet. Lihat berkas
+PRIVASI.txt untuk rincian koneksi yang dilakukan aplikasi.
+
+Data NLTK dapat juga dipasang sendiri sebelum memulai:
+
+  python -m nltk.downloader punkt punkt_tab stopwords
+
+
+7. JIKA ADA MASALAH
+-------------------
+- "python tidak ditemukan" atau versi bukan 3.12: pastikan lingkungan aktif
+  (awal baris menampilkan (textplora)), lalu ketik: python --version
+- Galat saat memasang sentencepiece atau torch: hampir selalu karena versi Python
+  bukan 3.12. Buat ulang lingkungan dengan python=3.12.
+- "No module named ...": pustaka belum terpasang di lingkungan yang sedang aktif.
+  Pastikan (textplora) tampil di awal baris, lalu ulangi pip install -r requirements.txt
+- Windows, galat tentang DLL (misalnya fbgemm.dll): pasang "Microsoft Visual C++
+  Redistributable" versi terbaru dari situs Microsoft, lalu coba lagi.
+- Unduhan model lambat atau gagal: periksa koneksi, lalu tekan tombol analisis lagi.
+- Berkas log ada di folder .textplora/logs di folder pengguna Anda
+  (Mac: ~/.textplora/logs/textplora.log; Windows: C:\Users\NAMA\.textplora\logs).
+  Lampirkan berkas itu bila melaporkan masalah, setelah memeriksa isinya.
+
+
+8. MENGHAPUS TEXTPLORA
+----------------------
+Hapus lingkungan:
+
+  conda deactivate
+  conda env remove -n textplora
+
+Lalu hapus folder Textplora dan, bila ingin bersih, folder-folder data berikut
+di folder pengguna Anda:
+
+  .textplora          leksikon InSet dan berkas log
+  .cache/huggingface  model IndoRoBERTa (juga dipakai program lain yang memakai
+                      Hugging Face; hapus hanya bila Anda yakin)
+  .flair              model Flair
+  nltk_data           data NLTK

@@ -1,0 +1,38 @@
+# Textplora - pustaka yang dibutuhkan
+# Pasang dengan:  pip install -r requirements.txt
+#
+# Diuji pada: macOS (Intel), Python 3.12. Python 3.13 belum didukung oleh versi torch di bawah.
+# Windows dan Linux belum diuji oleh pembuat aplikasi.
+
+# --- Antarmuka dan grafik ---
+PySide6
+qasync
+matplotlib
+pillow
+wordcloud
+psutil
+
+# --- Data dan berkas ---
+pandas
+openpyxl
+xlrd
+pypdf
+python-docx
+
+# --- Analisis teks ---
+scikit-learn
+nltk
+textblob
+vaderSentiment
+langdetect
+sumy
+yake
+rake-nltk
+
+# --- Model bahasa (IndoRoBERTa dan Flair) ---
+# Versi dikunci sesuai pemasangan yang berhasil diuji.
+numpy<2
+torch==2.2.2
+transformers<4.50
+sentencepiece==0.2.0
+flair

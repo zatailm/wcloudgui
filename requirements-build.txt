@@ -1,0 +1,2 @@
+# Tambahan hanya untuk membuat installer (di samping requirements.txt)
+pyinstaller>=6.10

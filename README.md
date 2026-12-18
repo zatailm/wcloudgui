@@ -1,7 +1,7 @@
 # Textplora
 
 [![DOI WCGen 1.5](https://zenodo.org/badge/937892074.svg)](https://doi.org/10.5281/zenodo.14916874)
-![Versi](https://img.shields.io/badge/versi-1.21-blue)
+![Versi](https://img.shields.io/badge/versi-1.22-blue)
 ![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS-lightgrey)
 ![Lisensi](https://img.shields.io/badge/lisensi-GPLv3-green)
 ![GUI](https://img.shields.io/badge/GUI-PySide6-yellow)
@@ -79,7 +79,7 @@ Rincian lengkap ada di [`PRIVASI.txt`](PRIVASI.txt).
 
 Sebutkan versi yang Anda pakai (tampil di judul jendela dan di setiap laporan). Format APA 7:
 
-> Ilmam, M. A. Z. (2025). *Textplora* (Versi 1.21) [Perangkat lunak]. https://github.com/zatailm/wcloudgui
+> Ilmam, M. A. Z. (2025). *Textplora* (Versi 1.22) [Perangkat lunak]. https://github.com/zatailm/wcloudgui
 
 Versi lama (WCGen 1.5) memiliki DOI tersendiri: [10.5281/zenodo.14916874](https://doi.org/10.5281/zenodo.14916874).
 

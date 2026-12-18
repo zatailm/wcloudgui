@@ -20,12 +20,41 @@ class Report(str):
     screen = ""
 
 
-def report_html(title, info, sections, method, limits):
+VALIDITY_GENERAL = ("These results are produced automatically and are estimates, not the truth. Their accuracy depends "
+                    "on the type of text, the language and the method chosen. Before using them in writing or "
+                    "decisions, check a sample of the results by reading the texts yourself, or compare them with "
+                    "your own manual coding (Validation tab). State the version, method and settings shown in "
+                    "this report. Do not use these results to judge individuals.")
+
+VALIDITY_NOTES = {
+    "inset": ("InSet (lexicon): only counts words that are in its dictionary. Context, sarcasm and terms specific "
+              "to your field are not understood. A text with few sentiment words may be labelled neutral."),
+    "indoroberta": ("IndoRoBERTa: trained on reviews and comments (SmSA), so accuracy on formal text such as policy "
+                    "documents or interview transcripts may differ. Each sentence is judged on its own, without "
+                    "the sentences around it."),
+    "english": "VADER, TextBlob and Flair are meant for English. Text in other languages will not be scored correctly.",
+    "neutral": ("The default neutral threshold or range is only a starting choice, not a truth. Changing it changes "
+                "the results, and the change is recorded in this report."),
+    "topics": ("Topic models: you choose the number of topics, and a topic label is a human interpretation. Many "
+               "documents are needed, and results can change when settings are changed."),
+    "keywords": ("Keyword methods (YAKE, RAKE, TF-IDF) are statistics about words and how often they occur, not an "
+                 "understanding of meaning."),
+    "summary": "The summary selects sentences that already exist; it does not rewrite them, and it can miss something important.",
+    "frequency": ("A word cloud or word count shows how often words occur. The result depends strongly on the "
+                  "stopword list and does not prove anything by itself."),
+}
+
+
+def report_html(title, info, sections, method, limits, validity=None):
+    """validity: keys of VALIDITY_NOTES for the validity note at the end (None for none, e.g. the validation report)"""
     head = f'<meta charset="utf-8"><h2>{escape(tr(title))}</h2>'
     info_table = html_table([tr("Analysis information"), ""], [(tr(str(k)), v) for k, v in info.items()])
     body = "".join(f"<h3>{escape(tr(heading))}</h3>{text}" for heading, text in sections)
     tail = (f"<h3>{tr('Method')}</h3><p>{tr(method)}</p>"
             f"<h3>{tr('Limitations')}</h3><ul>" + "".join(f"<li>{tr(item)}</li>" for item in limits) + "</ul>")
+    if validity:
+        tail += (f"<h3>{tr('Validity note')}</h3><p>{tr(VALIDITY_GENERAL)}</p><ul>"
+                 + "".join(f"<li>{tr(VALIDITY_NOTES[key])}</li>" for key in validity) + "</ul>")
     report = Report(head + info_table + body + tail)
     report.screen = head + body + f"<h3>{tr('Analysis information')}</h3>" + info_table + tail
     return report

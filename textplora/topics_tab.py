@@ -230,7 +230,7 @@ class TopicAnalysisTab(QWidget):
             tr("Each sentence is a document (scikit-learn; LDA on word counts, NMF on TF-IDF). A sentence "
             "belongs to its highest-weighted topic. UMass coherence is computed on the ten leading terms; "
             "higher values (near or above 0) mean the terms occur together more often."),
-            limits)
+            limits, validity=["topics"])
         self.topic_results.show_report(
             html, ["topic", "rank", "term", "weight", "sentences", "coherence_umass"], rows, "topics")
         
@@ -252,7 +252,8 @@ class TopicAnalysisTab(QWidget):
         html = report_html(
             tr('{0} Keyword Extraction').format(method), info, sections, description,
             [tr("Scores from different methods are not comparable with each other."),
-             tr("Occurrences are exact word matches; inflected forms are not included.")])
+             tr("Occurrences are exact word matches; inflected forms are not included.")],
+            validity=["keywords"])
         score_column = "score_lower_is_better" if method == "YAKE" else "score"
         self.keyword_results.show_report(
             html, ["rank", "keyword", score_column, "occurrences", "sentences", "first_context"],

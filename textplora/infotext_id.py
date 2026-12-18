@@ -30,6 +30,7 @@ transformers, Flair, vaderSentiment, TextBlob, sumy, YAKE, rake-nltk, Pillow.</p
 <p>Setiap mode memiliki tombol <b>Info</b> yang menjelaskan cara kerja dan keterbatasannya.
 Rujukan, lisensi komponen, dan catatan privasi ada di file LISENSI_DAN_KUTIPAN.txt dan PRIVASI.txt
 di folder program.</p>
+<p><b>Membaca hasil:</b> setiap hasil adalah perkiraan otomatis. Tiap laporan diakhiri catatan validitas; lihat juga tombol Info dan tab Validation.</p>
 <hr>
 <div style="text-align:center">
 <p><b>Repositori GitHub:</b><br>
@@ -135,6 +136,14 @@ very       intensifier:1.7  # mengalikan kata berikutnya
 <p>Pengklasifikasi teks Flair yang disimpan sebagai file <b>.pt</b> dan dapat dimuat oleh versi Flair
 yang terpasang. Label bernama positive, negative, atau neutral (juga pos, neg, neu, positif, negatif,
 netral) dikenali; label lain ditampilkan apa adanya. Model diterapkan pada seluruh teks.</p>
+<h3>Cara membaca hasil dengan hati-hati</h3>
+<ul>
+<li>Label adalah perkiraan otomatis, bukan kebenaran. Ketepatannya bergantung pada jenis teks, bahasa, dan mode.</li>
+<li>Mode leksikon (InSet, TextBlob, VADER) hanya melihat kata yang ada di kamusnya; konteks dan sindiran sebagian besar hilang. Mode model (IndoRoBERTa, Flair) belajar dari teks pelatihannya, sehingga teks formal seperti dokumen kebijakan atau transkrip wawancara bisa terbaca kurang baik dibandingkan komentar dan ulasan yang menjadi data pelatihannya.</li>
+<li>VADER, TextBlob, dan Flair ditujukan untuk teks bahasa Inggris; InSet dan IndoRoBERTa untuk bahasa Indonesia.</li>
+<li>Ambang dan rentang netral adalah pilihan, bukan fakta: mengubahnya mengubah hasil.</li>
+<li>Sebelum melaporkan hasil, periksa sampelnya dengan membaca teksnya, atau bandingkan dengan koding manual Anda di tab Validation. Jangan memakai label untuk menilai individu.</li>
+</ul>
 """
 
 TOPIC_INFO_HTML = """
@@ -180,6 +189,12 @@ sebagai bukti bahwa sebuah topik valid.</li>
 </ul>
 <p>Bila kalimat yang dapat dipakai kurang dari 100, laporan memperingatkan bahwa topiknya bersifat
 eksploratif.</p>
+<h3>Cara membaca hasil dengan hati-hati</h3>
+<ul>
+<li>Jumlah topik Anda yang menentukan, dan label topik adalah tafsiran Anda sendiri atas kata dan kalimatnya.</li>
+<li>Model topik membutuhkan banyak dokumen; bila sedikit, anggap topiknya eksploratif. Hasil bisa berubah bila pengaturan atau stopword berubah, jadi bandingkan beberapa pengaturan.</li>
+<li>Periksa tiap topik dengan membaca kalimat yang masuk ke dalamnya. Jangan memakai hasil ini untuk menilai individu.</li>
+</ul>
 """
 
 KEYWORD_INFO_HTML = """
@@ -212,6 +227,11 @@ Tambahkan kata yang sering muncul pada materi Anda tetapi tidak bermakna bagi pe
 <li>"Kemunculan" dan "Kalimat" menghitung kecocokan persis kata kunci; bentuk berimbuhan tidak
 dihitung.</li>
 <li>Kata kunci adalah pintu masuk ke teks, bukan ringkasannya. Baca kalimat contohnya.</li>
+</ul>
+<h3>Cara membaca hasil dengan hati-hati</h3>
+<ul>
+<li>Metode kata kunci adalah statistik tentang kata dan seberapa sering muncul, bukan pemahaman makna.</li>
+<li>Metode yang berbeda memberi daftar yang berbeda, dan pilihan stopword ikut mengubahnya. Periksa daftar terhadap teksnya dan laporkan metode serta pengaturannya.</li>
 </ul>
 """
 

@@ -16,7 +16,10 @@ INTRO = (tr("<p><b>Check how well Textplora's labels match your own manual codin
          "<li>Export the sentence table (Sentiment tab, Export CSV).</li>"
          "<li>In a spreadsheet, fill the <i>label_manual</i> column with POSITIVE, NEUTRAL or NEGATIVE, then save.</li>"
          "<li>Load the file here as File A and press Validate.</li>"
-         "</ol>"))
+         "</ol>")
+         + tr("<p>Automatic labels need checking. Compare them with your manual coding on a sample that is large "
+              "enough and covers every class. The confidence interval shows how stable the figures are: the "
+              "wider it is, the less certain they are.</p>"))
 
 MORE_HTML = (tr("<h3>Comparing two modes or settings</h3>"
              "<p>Export both from the same text, copy the same manual labels into both files, and load them "

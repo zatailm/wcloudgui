@@ -34,7 +34,6 @@ from .text import CACHED_FUNCTIONS, NLTK_TOKENIZER, TEXT_LANGUAGES, WORD_PATTERN
 from .threads import CustomFileLoaderThread, FileLoaderThread, FlairModelLoaderThread, ImportThread, IndonesianSentimentThread, MPWordCloud, SentimentAnalysisThread, SummarizeThread
 from .topics_tab import TopicAnalysisTab
 from .validation_tab import ValidationTab
-from .i18n import tr
 
 
 TEXT_SIZES = {tr("Compact"): 11, tr("Small"): 12, tr("Normal"): 14, tr("Large"): 16}  # point size of the interface font
@@ -1520,7 +1519,8 @@ class MainClass(QMainWindow):
                 "Frequencies exclude stopwords, and 'per 1,000 words' is relative to all words."),
                 [tr("No stemming: inflected forms are counted separately."),
                  tr("The type-token ratio falls as texts get longer, so compare only texts of similar length."),
-                 tr("Sentence boundaries are estimated from punctuation and line breaks.")])
+                 tr("Sentence boundaries are estimated from punctuation and line breaks.")],
+                validity=["frequency"])
             self.stats_view.show_report(html, columns, word_rows, "word_frequencies")
             self.data_tabs.setCurrentWidget(self.stats_view)
         except Exception as e:
@@ -1767,7 +1767,8 @@ class MainClass(QMainWindow):
                       tr("Very long sentences are cut at 512 tokens.")]
         limits.append(tr("Validate against manual coding of a sample before reporting the results."))
         html = report_html(tr("Sentiment Analysis"), self.report_info(Mode=self.sentiment_mode, **setting),
-                           sections, method, limits)
+                           sections, method, limits,
+                           validity=["inset", "neutral"] if "InSet" in self.sentiment_mode else ["indoroberta"])
         columns, data = sentiment_export(rows, rules, self.sentiment_mode, APP_VERSION)
         self.sentiment_results.show_report(html, columns, data, "sentiment_sentences")
 
@@ -1823,7 +1824,8 @@ class MainClass(QMainWindow):
                               "comparable with results from the default threshold."))
         limits.append(tr("Validate against manual coding of a sample before reporting the results."))
 
-        html = report_html(tr("Sentiment Analysis"), self.report_info(Mode=mode, **extra), sections, method, limits)
+        html = report_html(tr("Sentiment Analysis"), self.report_info(Mode=mode, **extra), sections, method, limits,
+                           validity=["english"] + (["neutral"] if threshold is not None else []))
         if rows:
             columns, data = sentiment_export(rows, mode=mode, version=APP_VERSION, threshold=threshold)
         else:
@@ -2359,7 +2361,8 @@ class MainClass(QMainWindow):
                 tr("Latent Semantic Analysis (sumy) selects up to five existing sentences and keeps "
                 "their original order. No sentence is rewritten."),
                 [tr("Important points outside the selected sentences are left out."),
-                 tr("Check the selected sentences against the full text before quoting them as a summary.")])
+                 tr("Check the selected sentences against the full text before quoting them as a summary.")],
+                validity=["summary"])
         else:
             html = tr("<p>No summary could be produced for this text.</p>")
         self.summary_view.show_report(html, ["sentence_no", "sentence"], chosen, "summary")

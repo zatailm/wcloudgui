@@ -112,4 +112,4 @@ def is_connected():
         return False
 
 # ---------------- Laporan hasil analisis ----------------
-APP_VERSION = "1.21"
+APP_VERSION = "1.22"

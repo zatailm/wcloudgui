@@ -30,6 +30,7 @@ transformers, Flair, vaderSentiment, TextBlob, sumy, YAKE, rake-nltk, Pillow.</p
 <p>Each mode has an <b>Info</b> button that describes how it works and what it cannot do.
 References, licences of the components and the privacy notes are in the files
 LISENSI_DAN_KUTIPAN.txt and PRIVASI.txt in the program folder.</p>
+<p><b>Reading the results:</b> every result is an automatic estimate. Each report ends with a validity note; see also the Info buttons and the Validation tab.</p>
 <hr>
 <div style="text-align:center">
 <p><b>GitHub Repository:</b><br>
@@ -135,6 +136,14 @@ very       intensifier:1.7  # multiplies the next word
 <p>A Flair text classifier saved as a <b>.pt</b> file that the installed Flair version can load. Labels
 named positive, negative or neutral (also pos, neg, neu, positif, negatif, netral) are recognised; any
 other label is shown unchanged. The model is applied to the whole text.</p>
+<h3>Reading the results with care</h3>
+<ul>
+<li>A label is an automatic estimate, not the truth. Its accuracy depends on the type of text, the language and the mode.</li>
+<li>Lexicon modes (InSet, TextBlob, VADER) only see words that are in their dictionaries; context and sarcasm are largely lost. Model modes (IndoRoBERTa, Flair) learn from the texts they were trained on, so formal text such as policy documents or interview transcripts may be read less well than the comments and reviews they were trained on.</li>
+<li>VADER, TextBlob and Flair are meant for English text; InSet and IndoRoBERTa for Indonesian.</li>
+<li>Neutral thresholds and ranges are choices, not facts: changing them changes the results.</li>
+<li>Before reporting results, check a sample by reading it, or compare it with your own manual coding in the Validation tab. Do not use the labels to judge individuals.</li>
+</ul>
 """
 
 TOPIC_INFO_HTML = """
@@ -178,6 +187,12 @@ compare settings on one text, not texts with each other, and do not treat it as 
 is valid.</li>
 </ul>
 <p>With fewer than 100 usable sentences the report warns that the topics are exploratory.</p>
+<h3>Reading the results with care</h3>
+<ul>
+<li>You choose the number of topics, and a topic label is your own interpretation of its terms and sentences.</li>
+<li>Topic models need many documents; with few, treat the topics as exploratory. Results can change when the settings or stopwords change, so compare several settings.</li>
+<li>Check each topic by reading the sentences assigned to it. Do not use the results to judge individuals.</li>
+</ul>
 """
 
 KEYWORD_INFO_HTML = """
@@ -210,6 +225,11 @@ tab. Add words that are frequent in your material but carry no meaning for your 
 <li>"Occurrences" and "Sentences" count exact matches of the keyword; inflected forms are not
 counted.</li>
 <li>Keywords are a way into the text, not a summary of it. Read the example sentences.</li>
+</ul>
+<h3>Reading the results with care</h3>
+<ul>
+<li>Keyword methods are statistics about words and how often they occur, not an understanding of meaning.</li>
+<li>Different methods give different lists; the choice of stopwords changes them too. Check the list against the text and report the method and settings.</li>
 </ul>
 """
 

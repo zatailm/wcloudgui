@@ -5,18 +5,32 @@ LISENSI DAN CARA MENGUTIP TEXTPLORA
 BAGIAN A. LISENSI TEXTPLORA
 ---------------------------
 Textplora (c) 2025 M. Adib Zata Ilmam.
-Ketentuan yang tertera pada menu About: gratis untuk keperluan pribadi dan
-pendidikan, dengan lisensi Creative Commons Atribusi-NonKomersial 4.0
-(CC BY-NC 4.0): https://creativecommons.org/licenses/by-nc/4.0/
-Repositori: https://github.com/zatailm/wcloudgui
+Textplora adalah perangkat lunak bebas, dilisensikan di bawah GNU General Public
+License versi 3 (GPLv3): https://www.gnu.org/licenses/gpl-3.0.html
+Teks lengkapnya ada pada berkas LICENSE di folder program. Textplora diberikan
+TANPA JAMINAN apa pun, sebagaimana diatur dalam lisensi itu.
+
+Artinya, secara ringkas (bukan pengganti teks lisensinya): Anda boleh memakai,
+mempelajari, menyalin, dan mengubah Textplora untuk tujuan apa pun, termasuk
+penelitian, pengajaran, dan keperluan lain. Jika Anda membagikan Textplora atau
+hasil modifikasinya kepada orang lain, Anda wajib menyertakan lisensi yang sama
+(GPLv3), mempertahankan pemberitahuan hak cipta, dan menyediakan kode sumbernya.
+Kode sumber lengkap tersedia di repositori: https://github.com/zatailm/wcloudgui
+
+Pemakaian hasil analisis (laporan, grafik, tabel) dalam tulisan Anda tidak
+terikat lisensi ini, tetapi mohon kutip Textplora (Bagian C).
+Lisensi ini dipilih karena salah satu komponennya, YAKE, berlisensi GPLv3 dan
+ikut dibungkus dalam installer.
 
 
 BAGIAN B. KOMPONEN PIHAK KETIGA
 -------------------------------
-Textplora memakai pustaka dan data berikut. Textplora tidak menyertakan kode atau
-data mereka di dalam paketnya; pustaka dipasang terpisah melalui pip, dan
-leksikon serta model diunduh langsung dari sumbernya setelah Anda setuju.
-Masing-masing tetap tunduk pada lisensinya sendiri.
+Textplora memakai pustaka dan data berikut. Installer Windows dan macOS
+membungkus pustaka perangkat lunaknya di dalam folder program (pada versi yang
+dipasang lewat pip, pustaka dipasang terpisah). Leksikon dan model tidak
+dibungkus: keduanya diunduh langsung dari sumbernya setelah Anda setuju.
+Masing-masing tetap tunduk pada lisensinya sendiri. Jika tersedia, teks lisensi
+tiap pustaka ikut berada di dalam folder program (folder _internal pada Windows).
 
 Kolom "Cek": V = lisensi diperiksa dari metadata paket atau halaman resminya saat
 berkas ini disusun; - = berdasarkan pengetahuan umum, belum diperiksa ulang.
@@ -48,9 +62,10 @@ PyTorch                 menjalankan model                        BSD-3-Clause   
 transformers            menjalankan IndoRoBERTa                  Apache-2.0         -
 sentencepiece           tokenisasi model                         Apache-2.0         -
 
-(*) YAKE dinyatakan berlisensi GPLv3 pada halaman PyPI-nya. Textplora tidak
-    menyertakan kodenya; YAKE dipasang terpisah dan hanya dimuat saat Anda memilih
-    metode kata kunci YAKE.
+(*) YAKE dinyatakan berlisensi GPLv3 pada halaman PyPI-nya. Karena installer
+    membungkus YAKE, Textplora ikut dilisensikan GPLv3 (Bagian A). PySide6 (LGPLv3)
+    tetap berupa berkas pustaka terpisah di dalam folder program, sehingga dapat
+    diganti oleh pengguna sebagaimana disyaratkan LGPL.
 
 Data dan model:
 

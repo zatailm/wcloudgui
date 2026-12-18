@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "If you use Textplora in your work, please cite it as below and state the version you used."
+title: "Textplora"
+version: "1.21"
+type: software
+authors:
+  - family-names: "Ilmam"
+    given-names: "M. Adib Zata"
+repository-code: "https://github.com/zatailm/wcloudgui"
+license: GPL-3.0-only
+keywords:
+  - text analysis
+  - sentiment analysis
+  - topic modelling
+  - word cloud
+  - Indonesian

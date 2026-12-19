@@ -78,6 +78,8 @@ Di macOS yang lebih lama, klik kanan pada Textplora lalu pilih **Open** biasanya
 
 - **Membuka berkas:** `txt`, `pdf`, `docx`, `csv`, `xlsx`/`xls`. Untuk tabel, Anda memilih kolom teksnya. Satu berkas bisa juga ditarik ke jendela aplikasi.
 - **Word cloud:** warna, font, bentuk (mask), dan stopword bisa diatur.
+- **Statistik Awan Kata:** tombol di tab word cloud yang membuka tabel frekuensi kata (peringkat, jumlah, persentase, ukuran relatif), pasangan kata, istilah yang tidak muat di awan, dan ringkasan sebaran. Bisa diekspor ke CSV/Excel.
+- **Penyederhanaan kata (teks Indonesia, opsional):** melepas klitik *-nya, -ku, -mu, -lah, -kah, -pun* atau stemming Sastrawi. Bawaannya *tidak aktif*; daftar pengecualian bisa diubah dan pilihan dicatat di setiap laporan. Stemming bisa salah memotong (mis. *pemerintah* menjadi *perintah*), jadi periksa hasilnya.
 - **Sentimen**
   - Bahasa Inggris: TextBlob, VADER, Flair.
   - Bahasa Indonesia: leksikon InSet dan model IndoRoBERTa.

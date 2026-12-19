@@ -28,6 +28,7 @@ langdetect
 sumy
 yake
 rake-nltk
+PySastrawi==1.2.1   # stemming bahasa Indonesia (opsional di aplikasi, MIT)
 
 # --- Model bahasa (IndoRoBERTa dan Flair) ---
 # Versi dikunci sesuai pemasangan yang berhasil diuji.

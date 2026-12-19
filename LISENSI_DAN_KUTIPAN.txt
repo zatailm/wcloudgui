@@ -57,6 +57,7 @@ langdetect              deteksi bahasa                           Apache-2.0     
 sumy                    ringkasan (LSA)                          Apache-2.0         -
 rake-nltk               kata kunci RAKE                          MIT                -
 YAKE                    kata kunci YAKE                          GPLv3 (*)          V
+PySastrawi              stemming (opsional)                      MIT                V
 Flair                   sentimen (Inggris)                       MIT                -
 PyTorch                 menjalankan model                        BSD-3-Clause       -
 transformers            menjalankan IndoRoBERTa                  Apache-2.0         -

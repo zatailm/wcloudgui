@@ -19,7 +19,7 @@ datas, binaries, hiddenimports = [], [], [
 # Packages that carry data files (fonts, lexicons, language profiles, stopword lists) or load their parts
 # lazily. A package that is not installed is skipped here and reported by "Textplora --selftest".
 for package in ("wordcloud", "textblob", "vaderSentiment", "yake", "langdetect", "sumy", "docx",
-                "rake_nltk", "nltk", "flair", "transformers", "sentencepiece"):
+                "rake_nltk", "nltk", "flair", "transformers", "sentencepiece", "Sastrawi"):
     try:
         d, b, h = collect_all(package)
         datas += d; binaries += b; hiddenimports += h
@@ -28,7 +28,7 @@ for package in ("wordcloud", "textblob", "vaderSentiment", "yake", "langdetect",
 # Flair and transformers ask importlib.metadata which versions of their helper libraries are installed
 # (for example gdown), so the *.dist-info folders of these packages and of everything they need are copied too.
 for package in ("flair", "transformers", "gdown", "huggingface_hub", "tokenizers", "safetensors", "tqdm",
-                "regex", "requests", "packaging", "filelock", "numpy", "pyyaml", "torch"):
+                "regex", "requests", "packaging", "filelock", "numpy", "pyyaml", "torch", "PySastrawi"):
     try:
         datas += copy_metadata(package, recursive=True)
     except Exception as error:

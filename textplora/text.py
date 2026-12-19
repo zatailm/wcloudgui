@@ -189,6 +189,55 @@ def text_statistics(text, stopwords):
     bigram_rows = [(rank, pair, n) for rank, (pair, n) in enumerate(bigrams.most_common(20), 1) if n > 1]
     return metrics, word_rows, bigram_rows
 
+def wordcloud_statistics(counts, shown_sizes, merge_hints=None):
+    """Figures for the word cloud on screen.
+
+    counts       {term: count} exactly as the word cloud counted them (stopwords already removed)
+    shown_sizes  {term: font size} of the terms drawn in the cloud
+    merge_hints  {word: stem} of words that would merge if clitics were removed (or None)
+    Returns metrics, rows (all terms), pair rows, left-out rows and merge rows.
+    """
+    terms = sorted(counts.items(), key=lambda item: (-item[1], item[0]))
+    total = sum(n for _, n in terms)
+    biggest = max(shown_sizes.values()) if shown_sizes else 0
+    rows = [(rank, term, n, f"{100 * n / total:.2f}" if total else "0",
+             "yes" if term in shown_sizes else "no",
+             f"{100 * shown_sizes[term] / biggest:.0f}" if term in shown_sizes and biggest else "")
+            for rank, (term, n) in enumerate(terms, 1)]
+    shown_total = sum(n for term, n in terms if term in shown_sizes)
+    covered, needed = 0, 0
+    for _, n in terms:
+        covered += n
+        needed += 1
+        if total and covered >= total / 2:
+            break
+    once = sum(1 for _, n in terms if n == 1)
+    pairs = [(rank, term, n) for rank, (term, n) in enumerate(((t, c) for t, c in terms if " " in t), 1)]
+    left_out = [(rank, term, n) for rank, (term, n) in
+                enumerate(((t, c) for t, c in terms if t not in shown_sizes), 1)][:20]
+    metrics = [
+        (tr("Counted units (words and word pairs, stopwords excluded)"), total),
+        (tr("Distinct terms"), len(terms)),
+        (tr("Terms shown in the cloud"), len(shown_sizes)),
+        (tr("Terms left out of the cloud (Max. words limit)"), len(terms) - len(shown_sizes)),
+        (tr("Share of counted units covered by the cloud"), f"{100 * shown_total / total:.1f}%" if total else "0%"),
+        (tr("Most frequent term"), f"{terms[0][0]} ({terms[0][1]})" if terms else "-"),
+        (tr("Share of the 10 most frequent terms"),
+         f"{100 * sum(n for _, n in terms[:10]) / total:.1f}%" if total else "0%"),
+        (tr("Terms needed to cover half of all counted units"), needed if terms else 0),
+        (tr("Terms occurring once"), f"{once} ({100 * once / len(terms):.0f}%)" if terms else "0"),
+    ]
+    merge_rows = []
+    if merge_hints:
+        by_lower = Counter()
+        for term, n in terms:
+            if " " not in term:
+                by_lower[term.lower()] += n
+        merge_rows = sorted(((word, by_lower[word], stem, by_lower[stem]) for word, stem in merge_hints.items()
+                             if word in by_lower and stem in by_lower), key=lambda r: -r[1])
+        metrics.append((tr("Terms that would merge if clitics were removed"), len(merge_rows)))
+    return metrics, rows, pairs, left_out, merge_rows
+
 KEYWORD_METHODS = {
     "TF-IDF": (tr("Mean TF-IDF"), tr("Each sentence is treated as a document; the score is the term's mean "
                "TF-IDF weight over all sentences (scikit-learn). Higher is more prominent.")),
@@ -198,9 +247,10 @@ KEYWORD_METHODS = {
              "scores phrases by word degree divided by frequency. It tends to favour long phrases.")),
 }
 
-def keyword_table(keywords, text):
+def keyword_table(keywords, text, transform=None):
+    """transform: applied to each sentence before matching (word simplification); examples stay original"""
     sentences = split_sentences(text)
-    clean = [normalized(s) for s in sentences]
+    clean = [normalized(transform(s) if transform else s) for s in sentences]
     rows = []
     for rank, item in enumerate(keywords, 1):
         occurrences, hits, example = find_term(item["keyword"], sentences, clean)

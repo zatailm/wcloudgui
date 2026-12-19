@@ -122,6 +122,7 @@ class TopicAnalysisTab(QWidget):
             if self.parent_widget:
                 custom_stopwords = self.parent_widget.import_stopwords()
                 self.parent_widget.update_stopwords_for_topic(custom_stopwords)
+                self.parent_widget.refresh_simplify()
 
             method = self.topic_method.currentText()
             num_topics = self.num_topics.value()
@@ -159,6 +160,7 @@ class TopicAnalysisTab(QWidget):
             if self.parent_widget:
                 custom_stopwords = self.parent_widget.import_stopwords()
                 self.parent_widget.update_stopwords_for_topic(custom_stopwords)
+                self.parent_widget.refresh_simplify()
 
             method = self.keyword_method.currentText().lower().replace('-', '')
             num_keywords = self.num_keywords.value()
@@ -224,7 +226,8 @@ class TopicAnalysisTab(QWidget):
                              "modeling; treat the topics as exploratory.")
         info = self.parent_widget.report_info(**{
             tr("Method"): method, tr("Topics requested"): self.num_topics.value(), tr("Topics fitted"): len(topics),
-            tr("Sentences (used / all)"): f"{used} / {total}", tr("Vocabulary size"): vocabulary, tr("Random seed"): 42})
+            tr("Sentences (used / all)"): f"{used} / {total}", tr("Vocabulary size"): vocabulary, tr("Random seed"): 42,
+            **self.parent_widget.simplify_info()})
         html = report_html(
             tr('{0} Topic Modeling').format(method), info, sections,
             tr("Each sentence is a document (scikit-learn; LDA on word counts, NMF on TF-IDF). A sentence "
@@ -240,7 +243,9 @@ class TopicAnalysisTab(QWidget):
                 f"<p>{escape(str(keywords[0]['keyword']))}</p>", [], [], "keywords")
             return
         score_name, description = KEYWORD_METHODS[method]
-        rows = keyword_table(keywords, self.text)
+        uses_simplified = method == "TF-IDF" and self.parent_widget.simplify_active[0] != "none"
+        rows = keyword_table(keywords, self.text,
+                             self.parent_widget.get_simplifier(self.text).apply if uses_simplified else None)
         short = [(r[0], r[1], r[2], r[3], r[4]) for r in rows]
         sections = [
             (tr("Ranked keywords"), html_table([tr("Rank"), tr("Keyword"), score_name, tr("Occurrences"), tr("Sentences")], short)),
@@ -248,7 +253,8 @@ class TopicAnalysisTab(QWidget):
              html_table([tr("Keyword"), tr("Sentence")], [(r[1], r[5]) for r in rows if r[5]])),
         ]
         info = self.parent_widget.report_info(
-            **{tr("Method"): method, tr("Keywords requested"): self.num_keywords.value()})
+            **{tr("Method"): method, tr("Keywords requested"): self.num_keywords.value(),
+               **(self.parent_widget.simplify_info() if uses_simplified else {})})
         html = report_html(
             tr('{0} Keyword Extraction').format(method), info, sections, description,
             [tr("Scores from different methods are not comparable with each other."),

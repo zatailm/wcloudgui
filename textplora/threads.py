@@ -484,13 +484,17 @@ class WordCloudGeneratorThread(QThread):
     finished = Signal(object)
     error = Signal(str)
 
-    def __init__(self, text, wc_params):
+    def __init__(self, text, wc_params, simplify=None):
         super().__init__()
         self.text = text
         self.wc_params = wc_params
+        self.simplify = simplify  # (mode, exceptions) or None
 
     def run(self):
         try:
+            if self.simplify:
+                from .simplify import build_simplifier
+                self.text = build_simplifier(self.text, *self.simplify).apply(self.text)
             if len(self.text) > 100000:
                 chunk_size = 10000
                 chunks = []
@@ -522,8 +526,10 @@ class WordCloudGeneratorThread(QThread):
             else:
                 wordcloud = WordCloud(**self.wc_params)
                 wordcloud.generate(self.text)
+                frequencies = wordcloud.process_text(self.text)
                 self.progress.emit(100)
-                
+
+            wordcloud.counts_ = dict(frequencies)  # what the cloud counted, for the statistics window
             self.finished.emit(wordcloud)
             
         except Exception as e:
@@ -577,7 +583,8 @@ class MPWordCloud(WordCloud):
         temp_wc = WordCloud(stopwords=stopwords, regexp=regexp, normalize_plurals=normalize_plurals)
         return temp_wc.process_text(chunk)
 
-    def generate_threaded(self, text, progress_callback=None, finished_callback=None, error_callback=None):
+    def generate_threaded(self, text, progress_callback=None, finished_callback=None, error_callback=None,
+                          simplify=None):
         """Generate word cloud using threading"""
         wc_params = {
             'width': self.width,
@@ -594,7 +601,7 @@ class MPWordCloud(WordCloud):
             'normalize_plurals': self.normalize_plurals,
         }
         
-        self.generator_thread = WordCloudGeneratorThread(text, wc_params)
+        self.generator_thread = WordCloudGeneratorThread(text, wc_params, simplify)
         
         if progress_callback:
             self.generator_thread.progress.connect(progress_callback)

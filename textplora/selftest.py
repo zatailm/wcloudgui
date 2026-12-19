@@ -11,7 +11,7 @@ from .core import APP_DIR, APP_VERSION, ICON_PATH, logo_path
 
 LIBRARIES = ["numpy", "pandas", "sklearn", "openpyxl", "xlrd", "matplotlib", "PIL", "psutil", "qasync",
              "wordcloud", "nltk", "textblob", "vaderSentiment.vaderSentiment", "langdetect", "sumy", "yake",
-             "rake_nltk", "pypdf", "docx", "torch", "transformers", "flair"]
+             "rake_nltk", "pypdf", "docx", "torch", "transformers", "flair", "Sastrawi"]
 
 
 def _check_wordcloud():
@@ -52,6 +52,22 @@ def _check_inset_scoring():
     assert score_inset("tidak bagus", {"bagus": 3}, DEFAULT_RULES) is not None
 
 
+def _check_simplify():
+    from .simplify import build_simplifier
+    text = "Petugasnya ramah. Petugas lain tidak. Dia mengaku berlaku adil."
+    assert build_simplifier(text, "clitics").apply(text).startswith("Petugas ramah.")
+    assert "mengaku" in build_simplifier(text, "clitics").apply(text)
+    assert build_simplifier("pelayanan publik", "stemming").mapping, "Sastrawi stemming (dictionary data) gave nothing"
+
+
+def _check_wordcloud_statistics():
+    from wordcloud import WordCloud
+    from .text import wordcloud_statistics
+    wc = WordCloud(width=120, height=80).generate("good bad good ugly good text cloud words words")
+    sizes = {item[0][0]: item[1] for item in wc.layout_}
+    assert wordcloud_statistics(wc.process_text("good bad good ugly good"), sizes)[1]
+
+
 def _check_window():
     from PySide6.QtWidgets import QApplication
     from .main_window import MainClass
@@ -68,7 +84,8 @@ def _check_window():
 CHECKS = [("word cloud (font data)", _check_wordcloud), ("VADER lexicon", _check_vader),
           ("TextBlob data", _check_textblob), ("language detection profiles", _check_langdetect),
           ("YAKE stopword data", _check_yake), ("topic model (scikit-learn)", _check_topics),
-          ("InSet scoring", _check_inset_scoring), ("main window opens", _check_window)]
+          ("InSet scoring", _check_inset_scoring), ("word simplification (clitics, Sastrawi)", _check_simplify),
+          ("word cloud statistics", _check_wordcloud_statistics), ("main window opens", _check_window)]
 
 
 def run():

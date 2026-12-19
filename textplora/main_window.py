@@ -24,13 +24,14 @@ from pathlib import Path
 from wordcloud import STOPWORDS
 from .i18n import LANG, LANGUAGES, save_language, tr
 from .core import APP_VERSION, AppConstants, ICON_PATH, is_connected, logger, logo_path
-from .dialogs import DialogFactory, InSetRulesDialog, TableColumnDialog, framed
+from .dialogs import DialogFactory, InSetRulesDialog, TableColumnDialog, WordListDialog, framed
 from .infotext import ABOUT_HTML, MODE_HINTS, SENTIMENT_INFO_HTML
 from .downloads import DOWNLOADS, DownloadMonitor, MODE_DOWNLOAD, is_downloaded
-from .reports import ResultPanel, html_table, report_html
+from .reports import ReportWindow, ResultPanel, html_table, report_html
 from .sentiment import CustomTextBlobSentimentAnalyzer, CustomVaderSentimentIntensityAnalyzer, DEFAULT_RULES, DEFAULT_THRESHOLDS, INDOROBERTA_MODEL, describe_rules, describe_threshold, is_default_rules, lexicon_terms, rules_from_json, rules_to_json, sentiment_export, sentiment_sections, threshold_family, threshold_text, thresholds_from_json
 from .services import ButtonStateManager, CacheManager, CustomWarningHandler, LazyLoader, PerformanceMonitor, ResourceManager, ThreadManager, WarningEmitter
-from .text import CACHED_FUNCTIONS, NLTK_TOKENIZER, TEXT_LANGUAGES, WORD_PATTERN, indonesian_stopwords, missing_nltk, set_line_units, split_sentences, text_statistics
+from .simplify import CLITIC_LABEL, DEFAULT_EXCEPTIONS, MODES as SIMPLIFY_MODES, build_simplifier, clitic_map, describe as describe_simplify, exceptions_from_json, exceptions_to_json, sastrawi_available
+from .text import CACHED_FUNCTIONS, NLTK_TOKENIZER, TEXT_LANGUAGES, WORD_PATTERN, indonesian_stopwords, missing_nltk, set_line_units, split_sentences, text_statistics, wordcloud_statistics
 from .threads import CustomFileLoaderThread, FileLoaderThread, FlairModelLoaderThread, ImportThread, IndonesianSentimentThread, MPWordCloud, SentimentAnalysisThread, SummarizeThread
 from .topics_tab import TopicAnalysisTab
 from .validation_tab import ValidationTab
@@ -46,6 +47,13 @@ CONNECTION_TIP = (tr("Internet: not checked. Click to check. This opens a brief 
 
 
 class MainClass(QMainWindow):
+    simplify_mode = "none"  # word simplification chosen in the Data tab
+    simplify_exceptions = tuple(DEFAULT_EXCEPTIONS)
+    simplify_active = ("none", tuple(DEFAULT_EXCEPTIONS))  # what the running analysis uses
+    wc_stats_window = None
+    wc_context = {}
+    _simplifier_cache = None
+
     connection_checked = Signal(bool)
 
     def __init__(self):
@@ -555,6 +563,27 @@ class MainClass(QMainWindow):
         stopword_row.addWidget(self.load_stopwords_btn)
         layout.addLayout(stopword_row)
 
+        simplify_row = QHBoxLayout()
+        simplify_row.addWidget(QLabel(tr("Word simplification:"), self))
+        self.simplify_combo = QComboBox(self)
+        self.simplify_combo.addItem(tr("None"), "none")
+        self.simplify_combo.addItem(tr("Remove clitics ({0})").format(CLITIC_LABEL), "clitics")
+        self.simplify_combo.addItem(tr("Stemming (Sastrawi)"), "stemming")
+        if not sastrawi_available():
+            try:
+                self.simplify_combo.model().item(2).setEnabled(False)
+            except Exception as e:
+                logger.warning(f"Could not disable the stemming choice: {e}")
+        self.simplify_combo.currentIndexChanged.connect(lambda _index: self.on_simplify_changed())
+        simplify_row.addWidget(self.simplify_combo, 1)
+        self.simplify_exceptions_button = self._button(
+            tr("Exceptions..."), self.edit_simplify_exceptions,
+            tr("Words that are never changed. The list is recorded in the reports."), enabled=False)
+        simplify_row.addWidget(self.simplify_exceptions_button)
+        layout.addLayout(simplify_row)
+        self.language_combo.currentIndexChanged.connect(lambda _index: self.update_simplify_controls())
+        self.update_simplify_controls()
+
         self.data_tabs = QTabWidget()
         self.text_preview = QPlainTextEdit(self)
         self.text_preview.setReadOnly(True)
@@ -646,8 +675,12 @@ class MainClass(QMainWindow):
         self.generate_wordcloud_button = self._button(
             tr("Generate Word Cloud"), self.generate_wordcloud, enabled=False)
         self.save_wc_button = self._button(tr("Save Word Cloud"), self.save_wordcloud, enabled=False)
+        self.wc_stats_button = self._button(
+            tr("Word Cloud Statistics"), self.show_wordcloud_statistics,
+            tr("Word frequencies and other figures for the word cloud on screen."), enabled=False)
         buttons.addWidget(self.generate_wordcloud_button)
         buttons.addWidget(self.save_wc_button)
+        buttons.addWidget(self.wc_stats_button)
         preview_layout.addLayout(buttons)
 
         page = QWidget()
@@ -734,6 +767,8 @@ class MainClass(QMainWindow):
         self.show_cloud_placeholder()
         self.cloud_canvas.draw_idle()
         self.current_figure = None
+        if hasattr(self, "wc_stats_button"):
+            self.wc_stats_button.setEnabled(False)
 
     def load_matplotlib_fonts(self):
         try:
@@ -1072,6 +1107,7 @@ class MainClass(QMainWindow):
             self.custom_lexicon_button,
             self.custom_model_button,
             self.save_wc_button,
+            self.wc_stats_button,
             self.text_stats_button,
             self.summarize_button
         ]
@@ -1099,6 +1135,7 @@ class MainClass(QMainWindow):
         self.generate_wordcloud_button.setEnabled(has_text)
         self.text_stats_button.setEnabled(has_text)
         self.save_wc_button.setEnabled(has_text)
+        self.wc_stats_button.setEnabled(self.last_wordcloud is not None)
         self.sentiment_button.setEnabled(has_text)
         self.summarize_button.setEnabled(has_text)
         
@@ -1272,6 +1309,8 @@ class MainClass(QMainWindow):
             self.settings.setValue("sentiment/mode", self.sentiment_mode)
             self.settings.setValue("sentiment/inset_rules", rules_to_json(self.inset_rules))
             self.settings.setValue("sentiment/thresholds", json.dumps(self.neutral_thresholds))
+            self.settings.setValue("text/simplify_mode", self.simplify_mode)
+            self.settings.setValue("text/simplify_exceptions", exceptions_to_json(self.simplify_exceptions))
             self.settings.sync()
         except Exception as e:  # saving a preference must never stop the program
             logger.warning(f"Settings could not be saved: {e}")
@@ -1291,6 +1330,8 @@ class MainClass(QMainWindow):
             self.inset_rules = rules_from_json(str(self.settings.value("sentiment/inset_rules", "")))
             self.update_rules_label()
             self.neutral_thresholds = thresholds_from_json(str(self.settings.value("sentiment/thresholds", "")))
+            self.restore_simplify(str(self.settings.value("text/simplify_mode", "none")),
+                                  str(self.settings.value("text/simplify_exceptions", "")))
             mode = str(self.settings.value("sentiment/mode", ""))
             # a custom mode needs a file loaded in this session, so it is never restored
             if mode in AppConstants.SENTIMENT_MODES and "Custom" not in mode:
@@ -1301,10 +1342,22 @@ class MainClass(QMainWindow):
         except Exception as e:
             logger.warning(f"Settings could not be restored: {e}")
 
+    def restore_simplify(self, mode, exceptions_json):
+        """Put the stored word simplification back; unknown values, or stemming without Sastrawi, mean none"""
+        if mode not in SIMPLIFY_MODES or (mode == "stemming" and not sastrawi_available()):
+            mode = "none"
+        self.simplify_exceptions = exceptions_from_json(exceptions_json)
+        index = self.simplify_combo.findData(mode)
+        self.simplify_combo.blockSignals(True)
+        self.simplify_combo.setCurrentIndex(max(0, index))
+        self.simplify_combo.blockSignals(False)
+        self.simplify_mode = mode
+        self.update_simplify_controls()
+
     def reset_settings(self):
         answer = QMessageBox.question(
             self, tr("Reset Settings"),
-            tr("Return the InSet rules, neutral thresholds, text size, mode and window size to their defaults?"),
+            tr("Return the InSet rules, neutral thresholds, word simplification, text size, mode and window size to their defaults?"),
             QMessageBox.Yes | QMessageBox.No, QMessageBox.No)
         if answer != QMessageBox.Yes:
             return
@@ -1312,6 +1365,7 @@ class MainClass(QMainWindow):
         save_language(LANG)  # the language is chosen separately and is not reset
         self.inset_rules = dict(DEFAULT_RULES)
         self.neutral_thresholds = dict(DEFAULT_THRESHOLDS)
+        self.restore_simplify("none", "")
         self.update_rules_label()
         self.set_text_size(DEFAULT_TEXT_SIZE)  # applies the size
         self.sentiment_mode_combo.setCurrentIndex(0)
@@ -1431,6 +1485,7 @@ class MainClass(QMainWindow):
         self.file_name.setText("")
         self.generate_wordcloud_button.setEnabled(False)
         self.save_wc_button.setEnabled(False)
+        self.wc_stats_button.setEnabled(False)
         self.text_stats_button.setEnabled(False)
         self.sentiment_button.setEnabled(False)
         self.summarize_button.setEnabled(False)
@@ -1469,6 +1524,67 @@ class MainClass(QMainWindow):
         else:
             self.show_status(tr("Detected language '{0}' is not supported; check Text Language").format(code))
 
+    def refresh_simplify(self):
+        """Fix the word simplification for the analysis about to start (simplification is for Indonesian text only)"""
+        mode = self.simplify_mode if self.text_language == "id" else "none"
+        self.simplify_active = (mode, tuple(self.simplify_exceptions))
+        return self.simplify_active
+
+    def simplify_info(self):
+        """Entry for the report information; empty when nothing is simplified"""
+        mode, exceptions = self.simplify_active
+        return {tr("Word simplification"): describe_simplify(mode, exceptions)} if mode != "none" else {}
+
+    def get_simplifier(self, text):
+        """The Simplifier for this text and the active choice (kept, because stemming takes a while)"""
+        mode, exceptions = self.simplify_active
+        key = (hash(text), mode, exceptions)
+        if self._simplifier_cache is None or self._simplifier_cache[0] != key:
+            self._simplifier_cache = (key, build_simplifier(text, mode, exceptions))
+        return self._simplifier_cache[1]
+
+    def simplified(self, text):
+        mode = self.simplify_active[0]
+        if mode == "none":
+            return text
+        QApplication.setOverrideCursor(Qt.WaitCursor)
+        try:
+            return self.get_simplifier(text).apply(text)
+        finally:
+            QApplication.restoreOverrideCursor()
+
+    def simplified_documents(self, text, sentences):
+        """The sentences as the vectorizer should see them (examples shown to the user stay original)"""
+        if self.simplify_active[0] == "none":
+            return sentences
+        simplifier = self.get_simplifier(text)
+        return [simplifier.apply(sentence) for sentence in sentences]
+
+    def update_simplify_controls(self):
+        is_indonesian = self.text_language == "id"
+        self.simplify_combo.setEnabled(is_indonesian)
+        self.simplify_exceptions_button.setEnabled(is_indonesian and self.simplify_mode != "none")
+        self.simplify_combo.setToolTip(
+            tr("Merges variants of a word before counting: word cloud, statistics, topics and TF-IDF.\n"
+               "Not used for sentiment, YAKE, RAKE or the summary. Indonesian text only.\n"
+               "Clitics are removed only when the word left over also occurs in the text.\n"
+               "Stemming is rule-based and can change meaning (it needs the Sastrawi library).")
+            if is_indonesian else tr("Word simplification is available for Indonesian text only."))
+
+    def on_simplify_changed(self):
+        self.simplify_mode = self.simplify_combo.currentData() or "none"
+        self.update_simplify_controls()
+
+    def edit_simplify_exceptions(self):
+        dialog = WordListDialog(
+            tr("Exceptions"),
+            tr("Words that word simplification never changes, one per line. "
+               "Add words that lose their meaning when shortened. The list is recorded in the reports."),
+            self.simplify_exceptions, DEFAULT_EXCEPTIONS, self)
+        if dialog.exec():
+            self.simplify_exceptions = dialog.words
+            self.show_status(tr("Exception list updated ({0} words)").format(len(self.simplify_exceptions)))
+
     def import_stopwords(self):
         custom_words = self.stopword_entry.toPlainText().strip().lower()
         self.additional_stopwords = {w for w in re.split(r"[\s,;]+", custom_words) if w}
@@ -1504,7 +1620,8 @@ class MainClass(QMainWindow):
 
         try:
             stopwords = self.import_stopwords()
-            metrics, word_rows, bigram_rows = text_statistics(self.text_data, stopwords)
+            mode, _exceptions = self.refresh_simplify()
+            metrics, word_rows, bigram_rows = text_statistics(self.simplified(self.text_data), stopwords)
             columns = ["rank", "word", "count", "per_1000_words", "sentences"]
             sections = [(tr("Overview"), html_table([tr("Metric"), tr("Value")], metrics))]
             if bigram_rows:
@@ -1514,10 +1631,12 @@ class MainClass(QMainWindow):
                 tr('Word frequencies (top {0} of {1}; the CSV has all)').format(min(100, len(word_rows)), len(word_rows)),
                 html_table([tr("Rank"), tr("Word"), tr("Count"), tr("Per 1,000 words"), tr("Sentences")], word_rows[:100])))
             html = report_html(
-                tr("Text Statistics"), self.report_info(**{tr("Stopwords in use"): len(stopwords)}), sections,
+                tr("Text Statistics"),
+                self.report_info(**{tr("Stopwords in use"): len(stopwords), **self.simplify_info()}), sections,
                 tr("Words are lowercased and stripped of punctuation; hyphenated words count as one. "
                 "Frequencies exclude stopwords, and 'per 1,000 words' is relative to all words."),
-                [tr("No stemming: inflected forms are counted separately."),
+                [tr("No stemming: inflected forms are counted separately.") if mode == "none"
+                 else tr("Word simplification changes which words are counted; check the choice listed above."),
                  tr("The type-token ratio falls as texts get longer, so compare only texts of similar length."),
                  tr("Sentence boundaries are estimated from punctuation and line breaks.")],
                 validity=["frequency"])
@@ -1571,11 +1690,16 @@ class MainClass(QMainWindow):
                 language_options = {"regexp": WORD_PATTERN, "normalize_plurals": False}
 
             self.clear_wordcloud_view()
+            mode, exceptions = self.refresh_simplify()
+            stopwords = self.import_stopwords()
+            self.wc_context = {"mode": mode, "exceptions": exceptions, "stopwords": len(stopwords),
+                               "simplify": describe_simplify(mode, exceptions),
+                               "language": self.text_language}
             wc = MPWordCloud(
                 **language_options,
                 width=800, height=400,
                 background_color=self.bg_color.currentText(),
-                stopwords=self.import_stopwords(),
+                stopwords=stopwords,
                 colormap=colormap,
                 max_words=self.max_words_input.value(),
                 scale=2,  # sharp on high-resolution screens
@@ -1588,13 +1712,70 @@ class MainClass(QMainWindow):
                 self.text_data,
                 progress_callback=lambda p: self.unified_progress_bar.setValue(p),
                 finished_callback=lambda wc_obj: self.display_wordcloud(wc_obj),
-                error_callback=self.handle_wordcloud_error
+                error_callback=self.handle_wordcloud_error,
+                simplify=(mode, exceptions) if mode != "none" else None
             )
 
             self.current_wordcloud = wc
 
         except Exception as e:
             self.handle_wordcloud_error(str(e))
+
+    def show_wordcloud_statistics(self):
+        """Figures for the word cloud on screen, in a window of their own"""
+        wc = self.last_wordcloud
+        counts = getattr(wc, "counts_", None)
+        if wc is None or not counts:
+            QMessageBox.information(self, tr("Word Cloud Statistics"), tr("Generate the word cloud first."))
+            return
+        try:
+            context = self.wc_context
+            sizes = {}
+            for item in getattr(wc, "layout_", []):
+                (word, _frequency), font_size = item[0], item[1]
+                sizes[word] = font_size
+            hints = None
+            if context.get("mode") == "none" and context.get("language") == "id":
+                hints = clitic_map({word.lower() for word in counts if " " not in word},
+                                   context.get("exceptions", ()))
+            metrics, rows, pairs, left_out, merges = wordcloud_statistics(counts, sizes, hints)
+            sections = [(tr("Overview"), html_table([tr("Metric"), tr("Value")], metrics))]
+            shown_rows = [(rank, term, n, share, tr(inside), size) for rank, term, n, share, inside, size in rows[:100]]
+            sections.append((
+                tr('Terms (top {0} of {1}; the CSV has all)').format(len(shown_rows), len(rows)),
+                html_table([tr("Rank"), tr("Term"), tr("Count"), tr("Share (%)"), tr("In cloud"),
+                            tr("Relative size (%)")], shown_rows)))
+            if pairs:
+                sections.append((tr("Word pairs counted as one term"),
+                                 html_table([tr("Rank"), tr("Word pair"), tr("Count")], pairs[:20])))
+            if left_out:
+                sections.append((tr("Most frequent terms left out of the cloud"),
+                                 html_table([tr("Rank"), tr("Term"), tr("Count")], left_out)))
+            if merges:
+                sections.append((tr("Words that would merge if clitics were removed"),
+                                 html_table([tr("Word"), tr("Count"), tr("Would become"), tr("Count of that word")],
+                                            merges[:15])))
+            info = self.report_info(**{tr("Stopwords in use"): context.get("stopwords", ""),
+                                       tr("Max. words"): wc.max_words,
+                                       tr("Word simplification"): context.get("simplify", tr("None"))})
+            html = report_html(
+                tr("Word Cloud Statistics"), info, sections,
+                tr("Counts come from the same step that draws the cloud: words are lowercased, stopwords removed, "
+                   "and frequent word pairs may be counted as one term. Relative size compares each term's font "
+                   "size with the largest term in the cloud."),
+                [tr("Font size shows frequency within this cloud, not importance."),
+                 tr("Terms beyond the Max. words limit are counted but not drawn; the largest are listed separately."),
+                 tr("If word simplification is on, words are counted after it.")],
+                validity=["frequency"])
+            if self.wc_stats_window is None:
+                self.wc_stats_window = ReportWindow(
+                    tr("Word Cloud Statistics"), tr("Generate a word cloud, then press Word Cloud Statistics"), self)
+            self.wc_stats_window.show_report(
+                html, ["rank", "term", "count", "share_percent", "shown_in_cloud", "relative_size_percent"],
+                rows, "wordcloud_frequencies")
+        except Exception as e:
+            logger.error(f"Word cloud statistics error: {e}", exc_info=True)
+            QMessageBox.critical(self, tr("Error"), tr('Failed to create the word cloud statistics: {0}').format(e))
 
     def display_wordcloud(self, wordcloud):
         """Display generated wordcloud"""
@@ -1620,6 +1801,7 @@ class MainClass(QMainWindow):
             self.current_figure = self.cloud_figure
 
             self.save_wc_button.setEnabled(True)
+            self.wc_stats_button.setEnabled(True)
             
         except Exception as e:
             self.handle_wordcloud_error(str(e))
@@ -2158,7 +2340,7 @@ class MainClass(QMainWindow):
         try:
             sentences = split_sentences(text) or [text]
                 
-            response = vectorizer.fit_transform(sentences)
+            response = vectorizer.fit_transform(self.simplified_documents(text, sentences))
             feature_names = vectorizer.get_feature_names_out()
             
             scores = np.asarray(response.mean(axis=0)).ravel()
@@ -2180,7 +2362,7 @@ class MainClass(QMainWindow):
             sentences = split_sentences(text) or [text]
 
             vectorizer = self.vectorizer if model_type == 'lda' else self.tfidf
-            dtm = vectorizer.fit_transform(sentences)
+            dtm = vectorizer.fit_transform(self.simplified_documents(text, sentences))
 
             if model_type == 'nmf':
                 max_possible_topics = min(dtm.shape[0], dtm.shape[1])

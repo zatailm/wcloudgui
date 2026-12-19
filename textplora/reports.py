@@ -2,7 +2,7 @@
 
 import csv
 import re
-from PySide6.QtWidgets import QFileDialog, QHBoxLayout, QMessageBox, QPushButton, QTextBrowser, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QDialog, QFileDialog, QHBoxLayout, QMessageBox, QPushButton, QTextBrowser, QVBoxLayout, QWidget
 from html import escape
 from pathlib import Path
 from .i18n import tr
@@ -173,3 +173,21 @@ class ResultPanel(QWidget):
     def save_report(self):
         self._save(tr("Save Report"), ".html", tr("Web page (*.html)"),
                    lambda path: Path(path).write_text(self.html, encoding="utf-8"))
+
+
+class ReportWindow(QDialog):
+    """A report in a window of its own (not modal), with the export buttons of ResultPanel"""
+
+    def __init__(self, title, placeholder, parent=None):
+        super().__init__(parent)
+        self.setWindowTitle(title)
+        self.resize(900, 680)
+        self.panel = ResultPanel(placeholder)
+        layout = QVBoxLayout(self)
+        layout.addWidget(self.panel)
+
+    def show_report(self, html, columns, rows, name):
+        self.panel.show_report(html, columns, rows, name)
+        self.show()
+        self.raise_()
+        self.activateWindow()

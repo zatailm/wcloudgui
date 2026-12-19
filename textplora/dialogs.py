@@ -1,9 +1,10 @@
 """Dialog windows: InSet rules, table column choice, information dialogs"""
 
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QCheckBox, QComboBox, QDialog, QDialogButtonBox, QDoubleSpinBox, QFrame, QGridLayout, QHBoxLayout, QLabel, QLineEdit, QMessageBox, QPushButton, QSpinBox, QTextBrowser, QVBoxLayout
+from PySide6.QtWidgets import QCheckBox, QComboBox, QDialog, QDialogButtonBox, QDoubleSpinBox, QFrame, QGridLayout, QHBoxLayout, QLabel, QLineEdit, QMessageBox, QPlainTextEdit, QPushButton, QSpinBox, QTextBrowser, QVBoxLayout
 from .i18n import tr
 from .sentiment import DEFAULT_RULES, RULE_LISTS, RULE_NUMBERS, parse_terms, rule_conflicts
+from .simplify import parse_exceptions
 from .text import longest_column, table_column
 
 
@@ -17,6 +18,35 @@ def framed(widget):
     layout.setContentsMargins(1, 1, 1, 1)
     layout.addWidget(widget)
     return box
+
+
+class WordListDialog(QDialog):
+    """Edit a list of words (one per line); nothing changes unless OK is pressed"""
+
+    def __init__(self, title, intro, words, default_words, parent=None):
+        super().__init__(parent)
+        self.setWindowTitle(title)
+        self.setMinimumSize(420, 380)
+        self.default_words = tuple(default_words)
+        self.words = tuple(words)
+        note = QLabel(intro)
+        note.setWordWrap(True)
+        self.editor = QPlainTextEdit()
+        self.editor.setPlainText("\n".join(self.words))
+        buttons = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel | QDialogButtonBox.RestoreDefaults)
+        buttons.button(QDialogButtonBox.RestoreDefaults).setText(tr("Reset to Default"))
+        buttons.accepted.connect(self.accept_words)
+        buttons.rejected.connect(self.reject)
+        buttons.button(QDialogButtonBox.RestoreDefaults).clicked.connect(
+            lambda: self.editor.setPlainText("\n".join(self.default_words)))
+        layout = QVBoxLayout(self)
+        layout.addWidget(note)
+        layout.addWidget(self.editor, 1)
+        layout.addWidget(buttons)
+
+    def accept_words(self):
+        self.words = parse_exceptions(self.editor.toPlainText())
+        self.accept()
 
 
 class InSetRulesDialog(QDialog):

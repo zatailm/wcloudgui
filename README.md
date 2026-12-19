@@ -17,9 +17,11 @@ Sebelumnya dikenal sebagai **WCGen** (WordCloud Generator). Textplora adalah kel
 > [!IMPORTANT]
 > **Alat eksplorasi dan pembelajaran, bukan mesin penjawab.** Hasilnya adalah perkiraan otomatis yang perlu Anda periksa sendiri. Lihat [untuk apa Textplora](#untuk-apa-textplora) sebelum memakainya.
 
-<!-- Tambahkan tangkapan layar versi terbaru di sini, misalnya:
-![Textplora](res/textplora.png)
--->
+<p align="center">
+  <img src="res/01-awan-kata.png" alt="Awan kata dan tab-tab Textplora" width="860">
+  <br>
+  <sub>Awan kata dari teks contoh fiktif. Semua tangkapan layar di halaman ini hanya ilustrasi.</sub>
+</p>
 
 ---
 
@@ -93,6 +95,42 @@ Di macOS yang lebih lama, klik kanan pada Textplora lalu pilih **Open** biasanya
 Pelajari lebih lanjut cara kerja tiap mode lewat menu **About** dan tombol info di dalam aplikasi.
 
 ---
+
+## Tampilan aplikasi
+
+Semua gambar memakai **teks contoh fiktif** ([`contoh/`](contoh/)). Hasilnya hanya ilustrasi cara kerja aplikasi, bukan bukti akurasi.
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="res/00-tampilan-awal.png" alt="Tampilan awal setelah teks dimuat">
+      <br><b>1. Muat teks.</b> Pilih bahasa, buka file atau tarik ke jendela.
+    </td>
+    <td width="50%" valign="top">
+      <img src="res/03-sentimen.png" alt="Hasil analisis sentimen">
+      <br><b>2. Sentimen.</b> Pilih model, lihat jumlah dan contoh kalimat per label.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="res/04-topik.png" alt="Topik dan kata kunci">
+      <br><b>3. Topik dan kata kunci.</b> Jelajahi tema yang muncul di teks.
+    </td>
+    <td width="50%" valign="top">
+      <img src="res/05-validasi.png" alt="Tab validasi">
+      <br><b>4. Validasi.</b> Bandingkan label aplikasi dengan koding manual Anda.
+    </td>
+  </tr>
+</table>
+
+<details>
+<summary><b>Laporan dengan catatan validitas</b> (klik untuk membuka)</summary>
+<br>
+<p align="center">
+  <img src="res/06-laporan.png" alt="Laporan HTML dengan catatan validitas" width="760">
+</p>
+Setiap laporan mencatat pengaturan yang dipakai dan menyertakan catatan tentang batas validitas hasilnya.
+</details>
 
 ## Memahami hasil dan batasannya
 
